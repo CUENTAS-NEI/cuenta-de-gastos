@@ -175,13 +175,20 @@
   }
 
   function docSecretario(ctx) {
-    const { cfg, cats, movs, F } = ctx;
+    const { cfg, cats, movs, F, saldos } = ctx;
     const lista = filtrar(movs, { anio: F.anio, mes: F.mes, tipo: 'all', cats: [] });
     const g = porCategoria(lista, cats, 'gasto', true), i = porCategoria(lista, cats, 'ingreso', true);
     const sum = a => a.reduce((s, x) => s + x.c, 0);
+    const meta = [['Nombre', cfg.nombre || ''], ['Periodo', etiquetaPeriodo(F.anio, F.mes)]];
+    // informe de un mes: añade los saldos que estén anotados (si no hay, no sale la línea)
+    if (F.anio !== 'all' && F.mes !== 'all') {
+      const ym = ymDe(F.anio, F.mes);
+      const ini = saldoIni(saldos, ym), fin = saldoFin(saldos, ym);
+      if (ini !== null) meta.push(['Saldo inicio de mes', E(ini)]);
+      if (fin !== null) meta.push(['Saldo fin de mes', E(fin)]);
+    }
     return {
-      id: 'secretario', titulo: 'PARA EL SECRETARIO',
-      meta: [['Nombre', cfg.nombre || ''], ['Periodo', etiquetaPeriodo(F.anio, F.mes)]],
+      id: 'secretario', titulo: 'PARA EL SECRETARIO', meta,
       secciones: [seccionResumen('GASTOS', 'gasto', g, sum(g)), seccionResumen('INGRESOS', 'ingreso', i, sum(i))],
       notas: [], orient: 'p', hoja: 'Secretario', archivo: `Secretario_${slugPeriodo(F.anio, F.mes)}`, vacio: !lista.length
     };
