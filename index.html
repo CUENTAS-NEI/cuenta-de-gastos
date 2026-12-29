@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Mis cuentas</title>
   <meta name="theme-color" content="#15202b">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,6 +14,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="vendor/fuente/fira-Regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -73,153 +74,178 @@
     </form>
   </section>
 
+  <!-- Iconos -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-ant" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-sig" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-recargar" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></symbol>
+    <symbol id="i-resumen" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-movs" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-informes" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  </svg>
+
   <div id="app" hidden>
     <header class="barra">
       <h1 class="marca">Mis cuentas</h1>
       <nav class="pestanas" aria-label="Secciones">
-        <button type="button" data-v="resumen" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Resumen</span></button>
-        <button type="button" data-v="movs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Movimientos</span></button>
-        <button type="button" data-v="informes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg><span>Informes</span></button>
-        <button type="button" data-v="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
+        <button type="button" data-v="resumen" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-resumen"/></svg><span>Resumen</span></button>
+        <button type="button" data-v="movs"><svg class="i" aria-hidden="true"><use href="#i-movs"/></svg><span>Movimientos</span></button>
+        <button type="button" data-v="informes"><svg class="i" aria-hidden="true"><use href="#i-informes"/></svg><span>Informes</span></button>
+        <button type="button" class="anotar" id="btnAnotar"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg><span>Anotar</span></button>
       </nav>
-      <span id="estado" class="sr" aria-live="polite"></span>
-      <button id="btnRecargar" class="icono" type="button" aria-label="Actualizar datos" title="Actualizar datos">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
+      <button type="button" class="estado" id="estado" aria-live="polite" hidden></button>
+      <button id="btnRecargar" class="icono" type="button" aria-label="Actualizar datos" title="Actualizar datos"><svg class="i" aria-hidden="true"><use href="#i-recargar"/></svg></button>
+      <button id="btnAjustes" class="icono" type="button" aria-label="Ajustes" title="Ajustes"><svg class="i" aria-hidden="true"><use href="#i-ajustes"/></svg></button>
     </header>
 
-    <main>
-      <!-- Periodo: compartido por Resumen y Movimientos -->
-      <div class="periodo" id="periodo">
-        <button type="button" class="icono" id="pAnt" aria-label="Periodo anterior"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="p-texto" id="pTexto" aria-haspopup="dialog"><span id="pEt">—</span><svg viewBox="0 0 10 6" width="11" height="7" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-        <button type="button" class="icono" id="pSig" aria-label="Periodo siguiente"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
-
-      <!-- RESUMEN -->
-      <section class="vista" id="v-resumen" aria-labelledby="t-resumen">
-        <h2 class="sr" id="t-resumen">Resumen</h2>
-        <div class="hero">
-          <span class="hero-et" id="hEt">Gastado</span>
-          <span class="hero-num num" id="hNum">—</span>
-          <span class="hero-comp" id="hComp"></span>
+    <!-- Portada: el periodo manda en toda la app; en el Resumen lleva además las cifras -->
+    <div class="tapa" id="tapa">
+      <div class="tapa-in">
+        <div class="periodo" id="periodo">
+          <button type="button" class="icono" id="pAnt" aria-label="Periodo anterior"><svg class="i" aria-hidden="true"><use href="#i-ant"/></svg></button>
+          <button type="button" class="p-texto" id="pTexto" aria-haspopup="dialog"><span id="pEt">—</span><svg class="i" aria-hidden="true"><use href="#i-abajo"/></svg></button>
+          <button type="button" class="icono" id="pSig" aria-label="Periodo siguiente"><svg class="i" aria-hidden="true"><use href="#i-sig"/></svg></button>
         </div>
-        <dl class="kpis" id="kpis"></dl>
+        <div class="hero" id="hero">
+          <div class="hero-gasto">
+            <p class="hero-et" id="hEt">Gastado</p>
+            <p class="hero-num"><span class="num" id="hNum">—</span></p>
+            <p class="hero-comp" id="hComp"></p>
+          </div>
+          <dl class="hero-kpis" id="kpis"></dl>
+        </div>
+        <div class="seg en-tapa" id="segInf" role="radiogroup" aria-label="Qué informes" hidden>
+          <label><input type="radio" name="ambito" value="mes" checked><span>Cierre de mes</span></label>
+          <label><input type="radio" name="ambito" value="anio"><span>Todo el año</span></label>
+        </div>
+        <h2 class="tapa-tit" id="tAjustes" hidden>Ajustes</h2>
+      </div>
+    </div>
 
-        <div class="graficos">
-          <figure class="graf">
-            <figcaption><h3>Gastos por categoría</h3><span class="leyenda">Toca una para ver sus movimientos</span></figcaption>
-            <div id="gCatGas" class="cat-toque"></div>
-          </figure>
-          <figure class="graf">
-            <figcaption><h3>Ingresos por categoría</h3></figcaption>
-            <div id="gCatIng" class="cat-toque"></div>
-          </figure>
-          <figure class="graf ancho">
-            <figcaption><h3 id="tGMeses">Mes a mes</h3>
+    <main>
+      <!-- RESUMEN -->
+      <section class="vista" id="v-resumen" aria-label="Resumen">
+        <button type="button" class="toca-cerrar" id="tocaCerrar" hidden></button>
+        <div class="bloques">
+          <section class="bloque" aria-labelledby="tCat">
+            <div class="bloque-cab">
+              <h2 id="tCat">En qué se ha ido</h2>
+              <div class="seg mini" role="radiogroup" aria-label="Gastos o ingresos">
+                <label><input type="radio" name="rtipo" value="gasto" checked><span>Gastos</span></label>
+                <label><input type="radio" name="rtipo" value="ingreso"><span>Ingresos</span></label>
+              </div>
+            </div>
+            <ul class="categorias" id="gCat"></ul>
+            <p class="nota" id="notaMedia" hidden></p>
+          </section>
+          <section class="bloque" aria-labelledby="tGMeses">
+            <div class="bloque-cab"><h2 id="tGMeses">Mes a mes</h2>
               <span class="leyenda"><i style="background:var(--c-ingreso)"></i>Ingresos <i style="background:var(--c-gasto)"></i>Gastos</span>
-            </figcaption>
+            </div>
             <div class="lienzo" id="gMeses"></div>
-            <details><summary>Ver datos</summary><div id="tMeses"></div></details>
-          </figure>
+            <details><summary>Ver las cifras</summary><div id="tMeses" class="desliza"></div></details>
+          </section>
         </div>
       </section>
 
       <!-- MOVIMIENTOS -->
-      <section class="vista" id="v-movs" hidden aria-labelledby="t-movs">
-        <h2 class="sr" id="t-movs">Movimientos</h2>
+      <section class="vista" id="v-movs" hidden aria-label="Movimientos">
         <div class="buscador">
-          <input type="search" id="buscar" placeholder="Buscar…" aria-label="Buscar">
+          <label class="busca"><svg class="i" aria-hidden="true"><use href="#i-lupa"/></svg><input type="search" id="buscar" placeholder="Buscar en todos los meses" aria-label="Buscar en todos los meses" autocomplete="off" enterkeyhint="search"></label>
           <button type="button" class="btn" id="btnFiltrar" aria-haspopup="dialog">Filtrar<span class="badge" id="fBadge" hidden></span></button>
         </div>
         <div class="chips" id="chips" hidden></div>
+        <p class="cuenta" id="cuenta" hidden></p>
         <ol class="lista" id="lista"></ol>
         <button type="button" class="btn" id="masMovs" hidden>Mostrar más</button>
       </section>
 
       <!-- INFORMES -->
-      <section class="vista" id="v-informes" hidden aria-labelledby="t-inf">
-        <h2 id="t-inf">Informes</h2>
-
-        <section class="tarjeta" aria-labelledby="tCierre">
-          <div class="tarjeta-cab">
-            <h3 id="tCierre">Cierre de mes</h3>
-            <div class="paso">
-              <button type="button" class="icono" id="cAnt" aria-label="Mes anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <span id="cMes">—</span>
-              <button type="button" class="icono" id="cSig" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-          </div>
-          <div class="saldos-campos">
-            <label>Saldo al empezar
-              <span class="importe-peq"><input id="sIni" inputmode="decimal" autocomplete="off" placeholder="Sin anotar"><span aria-hidden="true">€</span></span>
-              <small id="sIniAyuda"></small>
-            </label>
-            <label>Saldo al terminar
-              <span class="importe-peq"><input id="sFin" inputmode="decimal" autocomplete="off" placeholder="Sin anotar"><span aria-hidden="true">€</span></span>
-              <small id="sFinAyuda"></small>
-            </label>
-          </div>
-          <p class="sugerido" id="sSugerido" hidden></p>
-          <p class="error" id="sError" role="alert"></p>
-          <p class="vacio" id="cVacio" hidden>No hay movimientos este mes.</p>
-          <div class="inf-lista" id="infMes"></div>
-        </section>
-
-        <section class="tarjeta" aria-labelledby="tAnio">
-          <div class="tarjeta-cab">
-            <h3 id="tAnio">Informes del año</h3>
-            <div class="paso">
-              <button type="button" class="icono" id="aAnt" aria-label="Año anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <span id="aAnio">—</span>
-              <button type="button" class="icono" id="aSig" aria-label="Año siguiente"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-          </div>
-          <div class="inf-lista" id="infAnio"></div>
-          <button type="button" class="enlace" id="btnTodoXlsx">Excel con todos los informes del año (una pestaña por informe)</button>
-        </section>
+      <section class="vista" id="v-informes" hidden aria-label="Informes">
+        <div id="infMesCaja">
+          <ol class="cierre">
+            <li class="paso" id="paso1"><span class="paso-n" aria-hidden="true"></span>
+              <div class="paso-c"><h2>Repasa el mes</h2><div id="repaso"></div></div></li>
+            <li class="paso" id="paso2"><span class="paso-n" aria-hidden="true"></span>
+              <div class="paso-c"><h2>Anota el saldo</h2>
+                <div class="saldos-campos">
+                  <label>Al empezar
+                    <span class="importe-peq"><input id="sIni" inputmode="decimal" autocomplete="off" placeholder="Sin anotar"><span aria-hidden="true">€</span></span>
+                    <small id="sIniAyuda"></small>
+                  </label>
+                  <label>Al terminar
+                    <span class="importe-peq"><input id="sFin" inputmode="decimal" autocomplete="off" placeholder="Sin anotar"><span aria-hidden="true">€</span></span>
+                    <small id="sFinAyuda"></small>
+                  </label>
+                </div>
+                <p class="sugerido" id="sSugerido" hidden></p>
+                <p class="error" id="sError" role="alert"></p>
+              </div></li>
+            <li class="paso" id="paso3"><span class="paso-n" aria-hidden="true"></span>
+              <div class="paso-c"><h2>Envía los informes</h2><div class="inf-lista" id="infEnviar"></div></div></li>
+          </ol>
+          <p class="cerrado-nota" id="cerradoNota" hidden></p>
+          <h2 class="otros-tit">Otros informes del mes</h2>
+          <div class="inf-lista suelta" id="infMes"></div>
+        </div>
+        <div id="infAnioCaja" hidden>
+          <div class="inf-lista suelta" id="infAnio"></div>
+          <button type="button" class="btn" id="btnTodoXlsx">Todos en un Excel</button>
+        </div>
       </section>
 
       <!-- AJUSTES -->
-      <section class="vista" id="v-ajustes" hidden aria-labelledby="t-aj">
-        <h2 id="t-aj">Ajustes</h2>
-        <dl class="ajustes" id="ajustesDatos"></dl>
-        <p class="nota">El nombre se cambia en la pestaña <b>Config</b> de tu hoja; las categorías, en la pestaña <b>Categorías</b>. Después pulsa actualizar. Los saldos de cada mes los anotas en <b>Informes → Cierre de mes</b>.</p>
-
+      <section class="vista" id="v-ajustes" hidden aria-labelledby="tAjustes">
         <div class="instalar tarjeta" data-instalar hidden></div>
-
+        <h3>Tus datos</h3>
+        <dl class="ajustes" id="ajustesDatos"></dl>
+        <p class="nota">El nombre se cambia en la pestaña <b>Config</b> de tu hoja; las categorías, en la pestaña <b>Categorías</b>. Después pulsa actualizar.</p>
         <h3>Acceso</h3>
         <p class="nota" id="ajSesion"></p>
         <div class="botones">
           <button type="button" class="btn" id="btnCambiarClave">Cambiar contraseña</button>
           <button type="button" class="btn peligro" id="btnSalir">Cerrar sesión</button>
         </div>
+        <p class="error" id="ajError" role="alert"></p>
         <p class="nota">Cerrar sesión borra de este dispositivo la conexión y los datos guardados. Tu hoja no cambia.</p>
       </section>
     </main>
-
-    <button type="button" class="fab" id="fab"><span aria-hidden="true">+</span> Anotar</button>
   </div>
 
   <!-- Hoja: anotar / editar movimiento -->
   <div class="hoja-fondo" id="hojaMov" hidden>
     <form class="hoja" id="formMov" role="dialog" aria-modal="true" aria-labelledby="tMov" novalidate>
-      <div class="hoja-cab"><h2 id="tMov">Anotar</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar">✕</button></div>
-      <div class="seg" role="radiogroup" aria-label="Tipo">
-        <label><input type="radio" name="tipo" value="gasto" checked><span>Gasto</span></label>
-        <label><input type="radio" name="tipo" value="ingreso"><span>Ingreso</span></label>
+      <div class="hoja-cab"><h2 id="tMov">Anotar</h2>
+        <div class="seg mini" role="radiogroup" aria-label="Tipo">
+          <label><input type="radio" name="tipo" value="gasto" checked><span>Gasto</span></label>
+          <label><input type="radio" name="tipo" value="ingreso"><span>Ingreso</span></label>
+        </div>
+        <button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo">
+        <p class="aviso-mov" id="mAviso" hidden></p>
+        <label class="importe"><span class="sr">Importe</span><input id="mImporte" inputmode="decimal" autocomplete="off" placeholder="0,00" enterkeyhint="next"><span aria-hidden="true">€</span></label>
+        <div class="habituales" id="mHab" role="group" aria-label="Habituales"></div>
+        <label class="campo">Concepto <input id="mConcepto" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Ej.: abono transporte"></label>
+        <fieldset class="campo"><legend>Categoría</legend><div class="pildoras" id="mCats"></div></fieldset>
+        <fieldset class="campo"><legend>Fecha</legend>
+          <div class="pildoras" id="mFechas">
+            <label><input type="radio" name="fecha" value="hoy"><span>Hoy</span></label>
+            <label><input type="radio" name="fecha" value="ayer"><span>Ayer</span></label>
+            <label><input type="radio" name="fecha" value="otra"><span id="mFechaOtra">Otro día</span></label>
+            <input id="mFecha" type="date" aria-label="Fecha" hidden>
+          </div></fieldset>
       </div>
-      <label>Importe
-        <span class="importe"><input id="mImporte" inputmode="decimal" autocomplete="off" placeholder="0,00" required><span aria-hidden="true">€</span></span>
-      </label>
-      <label>Categoría <select id="mCategoria" required></select></label>
-      <label>Concepto <input id="mConcepto" list="conceptos" maxlength="200" autocomplete="off" placeholder="Ej.: abono transporte"></label>
-      <datalist id="conceptos"></datalist>
-      <label>Fecha <input id="mFecha" type="date" required></label>
-      <p class="error" id="mError" role="alert"></p>
       <div class="hoja-pie">
+        <p class="error" id="mError" role="alert"></p>
         <button type="button" class="btn peligro" id="mBorrar" hidden>Eliminar</button>
-        <button type="submit" class="btn" id="mOtro" data-otro="1">Guardar y anotar otro</button>
+        <button type="submit" class="btn" id="mOtro" data-otro="1">Guardar y otro</button>
         <button type="submit" class="btn primario" id="mGuardar">Guardar</button>
       </div>
     </form>
@@ -228,13 +254,16 @@
   <!-- Hoja: elegir periodo -->
   <div class="hoja-fondo" id="hojaPeriodo" hidden>
     <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tPer">
-      <div class="hoja-cab"><h2 id="tPer">Periodo</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar">✕</button></div>
-      <div class="paso grande">
-        <button type="button" class="icono" id="hpAnt" aria-label="Año anterior"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <span id="hpAnio">—</span>
-        <button type="button" class="icono" id="hpSig" aria-label="Año siguiente"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="hoja-cab"><h2 id="tPer">Elige el periodo</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo">
+        <div class="paso-anio">
+          <button type="button" class="icono" id="hpAnt" aria-label="Año anterior"><svg class="i" aria-hidden="true"><use href="#i-ant"/></svg></button>
+          <span id="hpAnio">—</span>
+          <button type="button" class="icono" id="hpSig" aria-label="Año siguiente"><svg class="i" aria-hidden="true"><use href="#i-sig"/></svg></button>
+        </div>
+        <div class="mesgrid" id="hpMeses"></div>
+        <p class="nota" id="hpNota" hidden>Con doble raya, los meses ya cerrados.</p>
       </div>
-      <div class="mesgrid" id="hpMeses"></div>
       <div class="hoja-pie dos">
         <button type="button" class="btn" id="hpTodoAnio">Todo el año</button>
         <button type="button" class="btn" id="hpTodo">Desde el principio</button>
@@ -245,13 +274,15 @@
   <!-- Hoja: filtrar movimientos -->
   <div class="hoja-fondo" id="hojaFiltro" hidden>
     <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tFil">
-      <div class="hoja-cab"><h2 id="tFil">Filtrar movimientos</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar">✕</button></div>
-      <div class="seg tres" role="radiogroup" aria-label="Tipo">
-        <label><input type="radio" name="ftipo" value="all" checked><span>Todos</span></label>
-        <label><input type="radio" name="ftipo" value="gasto"><span>Gastos</span></label>
-        <label><input type="radio" name="ftipo" value="ingreso"><span>Ingresos</span></label>
+      <div class="hoja-cab"><h2 id="tFil">Filtrar movimientos</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo">
+        <div class="seg tres" role="radiogroup" aria-label="Tipo">
+          <label><input type="radio" name="ftipo" value="all" checked><span>Todos</span></label>
+          <label><input type="radio" name="ftipo" value="gasto"><span>Gastos</span></label>
+          <label><input type="radio" name="ftipo" value="ingreso"><span>Ingresos</span></label>
+        </div>
+        <div id="listaCats" class="grupos-cats"></div>
       </div>
-      <div id="listaCats" class="cats"></div>
       <div class="hoja-pie">
         <button type="button" class="btn" id="fQuitar">Quitar filtros</button>
         <button type="button" class="btn primario" data-cerrar id="fVer">Ver movimientos</button>
@@ -259,15 +290,29 @@
     </div>
   </div>
 
+  <!-- Hoja: una categoría por dentro -->
+  <div class="hoja-fondo" id="hojaCat" hidden>
+    <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tHCat">
+      <div class="hoja-cab"><h2 id="tHCat">Categoría</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo">
+        <div class="cat-cifra"><p class="num" id="hcNum"></p><p id="hcComp"></p></div>
+        <div class="lienzo" id="hcMeses"></div>
+        <h3 id="hcTit">Por concepto</h3>
+        <ul class="conceptos-lista" id="hcConceptos"></ul>
+      </div>
+      <div class="hoja-pie"><button type="button" class="btn primario" id="hcVer">Ver movimientos</button></div>
+    </div>
+  </div>
+
   <!-- Hoja: vista previa de un informe -->
   <div class="hoja-fondo" id="hojaInf" hidden>
     <div class="hoja ancha" role="dialog" aria-modal="true" aria-labelledby="tInf">
-      <div class="hoja-cab"><h2 id="tInf">Informe</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar">✕</button></div>
-      <div class="previa" id="previa" aria-label="Vista previa del informe"></div>
+      <div class="hoja-cab"><h2 id="tInf">Informe</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo"><div class="previa" id="previa" aria-label="Vista previa del informe"></div></div>
       <div class="hoja-pie">
         <button type="button" class="btn" id="btnXlsx">Excel</button>
-        <button type="button" class="btn" id="btnCompartir" hidden>Compartir</button>
-        <button type="button" class="btn primario" id="btnPdf">Descargar PDF</button>
+        <button type="button" class="btn" id="btnPdf">Descargar PDF</button>
+        <button type="button" class="btn primario" id="btnCompartir" hidden>Enviar PDF</button>
       </div>
     </div>
   </div>
@@ -275,12 +320,14 @@
   <!-- Hoja: cambiar contraseña -->
   <div class="hoja-fondo" id="hojaClave" hidden>
     <form class="hoja" id="formClave" role="dialog" aria-modal="true" aria-labelledby="tClave">
-      <div class="hoja-cab"><h2 id="tClave">Cambiar contraseña</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar">✕</button></div>
+      <div class="hoja-cab"><h2 id="tClave">Cambiar contraseña</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo">
       <input class="sr" type="text" name="username" autocomplete="username" value="Mis cuentas" tabindex="-1" aria-hidden="true" readonly>
-      <label>Nueva contraseña <input id="ccClave1" name="password" type="password" required minlength="8" autocomplete="new-password" spellcheck="false" autocapitalize="off"></label>
-      <label>Repite la contraseña <input id="ccClave2" type="password" required autocomplete="new-password" spellcheck="false" autocapitalize="off"></label>
+      <label class="campo">Nueva contraseña <input id="ccClave1" name="password" type="password" required minlength="8" autocomplete="new-password" spellcheck="false" autocapitalize="off"></label>
+      <label class="campo">Repite la contraseña <input id="ccClave2" type="password" required autocomplete="new-password" spellcheck="false" autocapitalize="off"></label>
       <p class="nota">Se descargará un archivo nuevo <b>acceso.json</b>. Súbelo a GitHub sustituyendo al anterior; hasta entonces sigue valiendo la contraseña antigua.</p>
       <p class="error" id="ccError" role="alert"></p>
+      </div>
       <div class="hoja-pie"><button type="submit" class="btn primario" id="ccBoton">Crear archivo nuevo</button></div>
     </form>
   </div>
@@ -288,18 +335,20 @@
   <!-- Aviso tras preparar el acceso -->
   <div class="hoja-fondo" id="hojaSubir" hidden>
     <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tSubir">
-      <div class="hoja-cab"><h2 id="tSubir">Último paso: sube acceso.json</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar">✕</button></div>
+      <div class="hoja-cab"><h2 id="tSubir">Último paso: sube acceso.json</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo">
       <p>Se ha descargado el archivo <b>acceso.json</b>. Va cifrado con tu contraseña: sin ella no sirve para nada.</p>
       <ol class="pasos">
         <li>Entra en tu repositorio de GitHub de esta app.</li>
         <li>Pulsa <b>Add file → Upload files</b> y arrastra <b>acceso.json</b> (al lado de index.html).</li>
         <li>Pulsa <b>Commit changes</b>. En un par de minutos, cualquier dispositivo solo te pedirá la contraseña.</li>
       </ol>
+      </div>
       <div class="hoja-pie"><button type="button" class="btn" id="btnBajarOtra">Descargarlo otra vez</button><button type="button" class="btn primario" data-cerrar>Entendido</button></div>
     </div>
   </div>
 
-  <div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>
+  <div class="aviso" id="aviso" role="status" aria-live="polite" hidden><span id="avTexto"></span><button type="button" id="avBoton" hidden></button></div>
 
   <script src="js/core.js"></script>
   <script src="js/charts.js"></script>

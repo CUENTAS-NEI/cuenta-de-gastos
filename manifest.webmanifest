@@ -2,14 +2,19 @@
   "id": "./",
   "name": "Mis cuentas",
   "short_name": "Mis cuentas",
-  "description": "Gastos, ingresos y saldo, con informes en PDF y Excel.",
+  "description": "Gastos e ingresos, cierre de mes e informes en PDF y Excel.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#eef1f4",
+  "background_color": "#15202b",
   "theme_color": "#15202b",
+  "shortcuts": [
+    { "name": "Anotar un gasto", "short_name": "Gasto", "url": "./?abrir=gasto", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Anotar un ingreso", "short_name": "Ingreso", "url": "./?abrir=ingreso", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Cerrar el mes", "short_name": "Cierre", "url": "./?abrir=cierre", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

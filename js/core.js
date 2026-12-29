@@ -15,8 +15,8 @@
   const cents = n => Math.round(Number(n) * 100) || 0;
   const signed = m => (m.tipo === 'ingreso' ? 1 : -1) * cents(m.importe);
 
-  const NF = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
-  /** importe en euros -> "1234,56 €" (espacios normales, apto para PDF) */
+  const NF = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' }); // 'always': 1.234,56 y no 1234,56
+  /** importe en euros -> "1.234,56 €" (espacios normales, apto para PDF) */
   function eur(n) {
     let x = Math.round(Number(n) * 100) / 100;
     if (!x || Math.abs(x) < 0.005) x = 0;
@@ -83,10 +83,6 @@
     return { ing, gas, res: ing - gas, n: lista.length };
   }
 
-  function kpis(movs, F) {
-    return Object.assign(totales(filtrar(movs, F)), { filtrado: hayFiltroDeContenido(F) });
-  }
-
   /* ---------- agregados ---------- */
   function catsDe(cats, tipo) {
     return cats.filter(c => c.tipo === tipo).sort((a, b) => a.orden - b.orden).map(c => c.nombre);
@@ -120,6 +116,101 @@
       const t = totales(movs.filter(x => x.fecha.slice(0, 7) === ym && pasa(x, F, true)));
       return { ym, y, m, ing: t.ing, gas: t.gas, res: t.res, ini: saldoIni(saldos, ym), fin: saldoFin(saldos, ym) };
     });
+  }
+
+  /* ---------- conceptos: agrupar lo que es lo mismo aunque se escriba distinto ---------- */
+  const sinAcentos = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const RE_MES = new RegExp('\\s*\\b(?:de\\s+|del\\s+)?(?:' + MESES.join('|') + ')\\b', 'gi');
+  /** «Vivienda diciembre» -> «Vivienda» (si solo queda el mes, se deja como está) */
+  const sinMes = s => { const t = String(s || '').replace(RE_MES, '').replace(/\s+/g, ' ').trim(); return t || String(s || '').trim(); };
+  /** clave de un concepto: sin acentos, sin mes, sin cifras ni signos */
+  function raiz(concepto) { const t = sinAcentos(sinMes(concepto)); return (t.match(/[a-z]+/g) || [t]).join(' '); }
+  const contiene = (larga, corta) => { const s = new Set(larga.split(' ')); return corta.split(' ').every(w => s.has(w)); };
+  const dias = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+
+  function grupos(movs, tipo) {
+    const g = new Map();
+    for (const m of ordenar(movs)) {
+      if (m.tipo !== tipo || !m.concepto || !String(m.concepto).trim()) continue;
+      const r = raiz(m.concepto);
+      if (!g.has(r)) g.set(r, []);
+      g.get(r).push(m);
+    }
+    return g;
+  }
+  /** lo que propone un grupo de movimientos iguales: el último concepto y categoría, y el importe si siempre es el mismo */
+  function propuesta(ms) {
+    const u = ms[ms.length - 1], p = ms[ms.length - 2];
+    return { concepto: sinMes(u.concepto), categoria: u.categoria, tipo: u.tipo, importe: p && cents(p.importe) === cents(u.importe) ? u.importe : null, ultimo: u };
+  }
+
+  /** gastos o ingresos de una vez al mes, de importe parecido, que estuvieron en los dos meses anteriores y en este aún no */
+  function faltan(movs, ym) {
+    const a1 = ymAnterior(ym), a2 = ymAnterior(a1), out = [];
+    for (const tipo of ['ingreso', 'gasto']) {
+      const g = grupos(movs, tipo), claves = [...g.keys()];
+      // cuenta también las variantes: «Última nómina» vale como «Nómina»
+      const enMes = (r, mes) => claves.filter(k => contiene(k, r)).reduce((n, k) => n + g.get(k).filter(m => m.fecha.slice(0, 7) === mes).length, 0);
+      for (const [r, ms] of g) {
+        const x1 = ms.filter(m => m.fecha.slice(0, 7) === a1), x2 = ms.filter(m => m.fecha.slice(0, 7) === a2);
+        if (x1.length !== 1 || x2.length !== 1 || enMes(r, ym)) continue;
+        if (Math.abs(x1[0].importe - x2[0].importe) > 0.2 * Math.max(x1[0].importe, x2[0].importe)) continue; // un gasto suelto que coincide, no uno fijo
+        out.push(Object.assign({ clave: tipo + '|' + r }, propuesta(ms.filter(m => m.fecha.slice(0, 7) <= ym))));
+      }
+    }
+    return out;
+  }
+
+  /** pares sospechosos: mismo día, tipo, categoría, concepto e importe */
+  function iguales(movs, ym) {
+    const vistos = new Map(), out = [];
+    for (const m of movs) {
+      if (m.fecha.slice(0, 7) !== ym || m.origen === 'migración') continue;
+      const k = [m.fecha, m.tipo, m.categoria, raiz(m.concepto), cents(m.importe)].join('|');
+      if (vistos.has(k)) out.push({ clave: k, a: vistos.get(k), b: m }); else vistos.set(k, m);
+    }
+    return out;
+  }
+
+  /** atajos para anotar: lo que usas estos días y lo que toca este mes. Con texto, lo que coincide de toda la historia. */
+  function habituales(movs, tipo, hoy, texto) {
+    const g = grupos(movs, tipo), q = texto ? sinAcentos(texto) : '';
+    const lista = [...g].map(([r, ms]) => {
+      const edad = Math.max(0, dias(ms[ms.length - 1].fecha, hoy));
+      const peso = ms.reduce((s, m) => s + Math.pow(0.5, Math.max(0, dias(m.fecha, hoy)) / 10), 0);
+      return Object.assign({ clave: tipo + '|' + r, r, edad, peso, n: ms.length }, propuesta(ms));
+    });
+    if (q) {
+      const casa = x => { const t = sinAcentos(x.ultimo.concepto); return t.startsWith(q) || t.split(/[^a-z0-9]+/).some(w => w.startsWith(q)); };
+      return lista.filter(casa).sort((a, b) => b.peso - a.peso || b.n - a.n || a.edad - b.edad).slice(0, 6);
+    }
+    const toca = faltan(movs, hoy.slice(0, 7)).filter(x => x.tipo === tipo).sort((x, y) => (x.importe === null) - (y.importe === null)).slice(0, 4);
+    const ya = new Set(toca.map(x => x.clave));
+    const resto = lista.filter(x => !ya.has(x.clave)).sort((a, b) => b.peso - a.peso);
+    const repetidos = resto.filter(x => x.n > 1 && x.edad <= 21), sueltos = resto.filter(x => x.n === 1 && x.edad <= 3);
+    return toca.concat(repetidos, sueltos.slice(0, Math.max(0, 5 - toca.length - repetidos.length))).slice(0, 8);
+  }
+
+  /** suma por concepto (agrupando variantes), de mayor a menor */
+  function porConcepto(lista) {
+    const g = new Map();
+    for (const m of ordenar(lista)) {
+      const t = m.concepto || m.categoria, r = raiz(t);
+      const x = g.get(r) || { nombre: '', c: 0, n: 0 };
+      x.nombre = sinMes(t); x.c += cents(m.importe); x.n++;
+      g.set(r, x);
+    }
+    return [...g.values()].sort((a, b) => b.c - a.c);
+  }
+
+  /** media mensual por categoría en los (hasta 6) meses con datos anteriores a ym; null si hay menos de dos */
+  function mediasPorCategoria(movs, tipo, ym) {
+    const meses = mesesRango(movs, 'all').filter(k => k < ym).slice(-6);
+    if (meses.length < 2) return null;
+    const en = new Set(meses), por = {};
+    for (const m of movs) if (m.tipo === tipo && en.has(m.fecha.slice(0, 7))) por[m.categoria] = (por[m.categoria] || 0) + cents(m.importe);
+    Object.keys(por).forEach(k => { por[k] = Math.round(por[k] / meses.length); });
+    return { meses: meses.length, por };
   }
 
   function aniosConDatos(movs) {
@@ -331,7 +422,6 @@
 
   /* Gastos ordinarios: los gastos de la categoría «Ordinarios» (o la que se llame parecido), uno a uno.
      Pensado para compartir con el director: no lleva saldos ni ingresos. */
-  const sinAcentos = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   function catsOrdinarias(cats) {
     return catsDe(cats, 'gasto').filter(n => { const t = sinAcentos(n); return t.indexOf('ordinari') >= 0 && t.indexOf('extra') < 0; });
   }
@@ -371,7 +461,7 @@
     MESES, MES_C, cap, pad2, cents, eur, eurC, fmtFecha, etiquetaPeriodo, slugPeriodo,
     FILTRO_VACIO, claveCat, pasa, filtrar, hayFiltroDeContenido, ordenar,
     ymDe, ymAnterior, saldoIni, saldoFin, saldoSugerido,
-    totales, kpis, catsDe, porCategoria, mesesRango, etiquetaMes,
-    serieMensual, aniosConDatos, periodoEfectivo, periodoDeInforme, INFORMES, construirInforme, catsOrdinarias, textoCelda
+    totales, catsDe, porCategoria, mesesRango, etiquetaMes,
+    serieMensual, sinAcentos, raiz, faltan, iguales, habituales, porConcepto, mediasPorCategoria, aniosConDatos, periodoEfectivo, periodoDeInforme, INFORMES, construirInforme, catsOrdinarias, textoCelda
   };
 })(typeof window !== 'undefined' ? window : globalThis);
