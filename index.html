@@ -12,8 +12,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/logo-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/logo-apple-180.png">
   <link rel="preload" href="vendor/fuente/fira-Regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="css/app.css">
 </head>
@@ -21,7 +22,7 @@
   <!-- Entrada: solo la contraseña -->
   <section id="entrada" class="puerta" hidden>
     <form id="formEntrada" class="puerta-caja">
-      <img class="puerta-icono" src="icons/icon-192.png" alt="" width="64" height="64">
+      <img class="puerta-icono" src="icons/logo.svg" alt="" width="64" height="64">
       <h1>Mis cuentas</h1>
       <p class="puerta-sub">Escribe tu contraseña para entrar.</p>
       <!-- nombre fijo para que el móvil guarde la contraseña (y la rellene con Face ID o huella) -->
@@ -44,7 +45,7 @@
   <!-- Preparar el acceso (una sola vez) -->
   <section id="preparar" class="puerta" hidden>
     <form id="formPreparar" class="puerta-caja">
-      <img class="puerta-icono" src="icons/icon-192.png" alt="" width="64" height="64">
+      <img class="puerta-icono" src="icons/logo.svg" alt="" width="64" height="64">
       <h1>Preparar el acceso</h1>
       <p class="puerta-sub">Solo se hace una vez. Pon la dirección y la clave de tu Apps Script y elige una contraseña fácil de recordar para ti. A partir de ahí, solo te pedirá esa contraseña.</p>
       <input class="sr" type="text" name="username" autocomplete="username" value="Mis cuentas" tabindex="-1" aria-hidden="true" readonly>
@@ -94,6 +95,7 @@
 
   <div id="app" hidden>
     <header class="barra">
+      <svg class="marca-logo" viewBox="80 90 316 332" aria-hidden="true"><path d="M375.8 171.3A122 122 0 1 0 375.8 340.7" fill="none" stroke="currentColor" stroke-width="68"/><path class="mr" d="M80 187h246v138H80z"/><path class="mg" d="M92 201h220v46H92z"/><path class="mi" d="M92 265h220v46H92z"/></svg>
       <h1 class="marca">Mis cuentas</h1>
       <nav class="pestanas" aria-label="Secciones">
         <button type="button" data-v="resumen" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-resumen"/></svg><span>Resumen</span></button>

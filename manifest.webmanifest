@@ -11,13 +11,13 @@
   "background_color": "#15202b",
   "theme_color": "#15202b",
   "shortcuts": [
-    { "name": "Anotar un gasto", "short_name": "Gasto", "url": "./?abrir=gasto", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Anotar un ingreso", "short_name": "Ingreso", "url": "./?abrir=ingreso", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Cerrar el mes", "short_name": "Cierre", "url": "./?abrir=cierre", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Anotar un gasto", "short_name": "Gasto", "url": "./?abrir=gasto", "icons": [{ "src": "icons/logo-192.png", "sizes": "192x192" }] },
+    { "name": "Anotar un ingreso", "short_name": "Ingreso", "url": "./?abrir=ingreso", "icons": [{ "src": "icons/logo-192.png", "sizes": "192x192" }] },
+    { "name": "Cerrar el mes", "short_name": "Cierre", "url": "./?abrir=cierre", "icons": [{ "src": "icons/logo-192.png", "sizes": "192x192" }] }
   ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/logo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/logo-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

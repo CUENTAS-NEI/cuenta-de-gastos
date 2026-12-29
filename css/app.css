@@ -70,7 +70,13 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 
 /* ---------- barra y portada ---------- */
 .barra { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 4px; padding: max(6px, env(safe-area-inset-top)) 8px 6px 20px; background: var(--tapa); color: var(--tapa-ink); }
-.marca { font-size: 1.06rem; margin-right: auto; }
+.marca { font-size: 1.06rem; margin-right: auto; white-space: nowrap; }
+.marca-logo { flex: none; width: 25px; height: 26px; margin-right: 5px; }
+.marca-logo .mr { fill: var(--tapa); } .marca-logo .mg { fill: #eb6834; } .marca-logo .mi { fill: #5aa2f2; }
+@media (max-width: 379px), (min-width: 900px) and (max-width: 1079px) { /* con un aviso no cabe todo: queda solo el símbolo */
+  .barra:has(.estado:not([hidden])) .marca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .barra:has(.estado:not([hidden])) .estado { margin-left: auto; }
+}
 .icono { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; color: var(--ink-2); }
 .icono:hover { background: var(--rule-2); }
 .icono:disabled { opacity: .3; cursor: default; background: none; }
@@ -480,6 +486,7 @@ body.con-hoja .aviso { bottom: auto; top: calc(14px + env(safe-area-inset-top));
 .puerta { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
 .puerta-caja { width: 100%; max-width: 400px; display: grid; gap: 14px; }
 .puerta-icono { width: 64px; height: 64px; border-radius: 16px; }
+@media (prefers-color-scheme: dark) { .puerta-icono { box-shadow: 0 0 0 1px var(--rule); } }
 .puerta-caja h1 { font-size: 2rem; }
 .puerta-sub { margin: -6px 0 4px; color: var(--ink-2); }
 .puerta-caja hr { width: 100%; border: 0; border-top: 1px solid var(--rule); margin: 4px 0; }
