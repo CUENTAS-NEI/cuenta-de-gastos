@@ -151,6 +151,10 @@
 
       const primera = sec.filas.length ? altoFila(sec.filas[0]) : 0;
       if (y - ((sec.titulo ? HB : 0) + (sec.sinCabecera ? 0 : lh + 2 * FILA_PAD) + primera) < ABAJO) nueva();
+      if (sec.junta) { // tabla corta: mejor entera en la página siguiente que partida
+        const todo = (sec.titulo ? HB : 0) + (sec.sinCabecera ? 0 : lh + 2 * FILA_PAD) + sec.filas.reduce((s, f) => s + altoFila(f), 0) + 4;
+        if (y - todo < ABAJO && todo < H - M - ABAJO) nueva();
+      }
       banda(false); cabecera();
 
       let impar = false, primeraTotal = true;
@@ -172,7 +176,7 @@
           const col = sec.cols[j] || {};
           if (c && typeof c === 'object') {
             const t = textoCelda(c, sec);
-            const neg = c.f === 'eur' && c.n < -0.004;
+            const neg = (c.f === 'eur' && c.n < -0.004) || (c.f === 'dif' && c.mal && Math.abs(c.n) >= 0.005);
             texto(t, xs[j] + wCol(j) - PAD - anchoT(t, fnt, sz), yTxt(0), fnt, sz, neg ? TONO.gasto.texto : (t === '–' ? INK3 : INK));
           } else if (c !== null && c !== undefined && c !== '') {
             partir(c, fnt, sz, wCol(j) - 2 * PAD).forEach((l, k) => {

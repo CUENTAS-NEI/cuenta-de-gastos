@@ -646,20 +646,21 @@
   }
 
   /* ---------------- informes: el cierre de un mes o los de todo el año ---------------- */
-  const NOMBRE_INF = { secretario: 'Para el Secretario', ordinarios: 'Gastos ordinarios', mensual: 'Informe mensual completo', anual: 'Anual', meses: 'Por meses', catmeses: 'Categorías por meses', detalle: 'Todos los movimientos' };
+  const NOMBRE_INF = { secretario: 'Para el Secretario', ordinarios: 'Gastos ordinarios', mensual: 'Informe mensual completo', anual: 'Anual', meses: 'Por meses', catmeses: 'Categorías por meses', detalle: 'Todos los movimientos', presupuesto: 'Presupuesto' };
   const INF_ENVIAR = [['secretario', 'Totales del mes por categoría'], ['ordinarios', 'Uno a uno, para el director']];
   const INF_MES = [['mensual', 'Saldos, resumen y todos los movimientos'], ['detalle', 'La lista, con fecha y concepto']];
   const INF_ANIO = [
     ['secretario', 'Totales del año por categoría'],
+    ['presupuesto', 'Lo previsto, lo real y la diferencia'],
     ['anual', 'Totales por categoría, con porcentajes'],
     ['meses', 'Ingresos, gastos y saldos de cada mes'],
     ['catmeses', 'Cada categoría, mes a mes'],
     ['detalle', 'La lista, con fecha y concepto']
   ];
-  const docDe = (id, F) => Core.construirInforme(id, { cfg: S.data.cfg, cats: S.data.cats, movs: S.data.movs, F: F || Fper(), saldos: S.saldos });
+  const docDe = (id, F, hasta) => Core.construirInforme(id, { cfg: S.data.cfg, cats: S.data.cats, movs: S.data.movs, F: F || Fper(), saldos: S.saldos, pres: S.pres, hasta, hoy: hoyIso() });
   function filaInf(id, desc, clase) {
     const doc = docDe(id);
-    const motivo = doc.sinCategoria ? 'Falta la categoría «Ordinarios» en tu hoja' : id === 'ordinarios' ? 'No hay gastos ordinarios este mes' : 'No hay movimientos en este periodo';
+    const motivo = id === 'presupuesto' ? 'Ponlo en Análisis, en la parte de Presupuesto' : doc.sinCategoria ? 'Falta la categoría «Ordinarios» en tu hoja' : id === 'ordinarios' ? 'No hay gastos ordinarios este mes' : 'No hay movimientos en este periodo';
     return `<button type="button" class="inf-fila" data-inf="${id}"${doc.vacio ? ' disabled' : ''}><span><b>${NOMBRE_INF[id]}</b><small${clase && !doc.vacio ? ` class="${clase}"` : ''}>${doc.vacio ? motivo : desc}</small></span>${doc.vacio ? '' : icono('sig')}</button>`;
   }
 
@@ -742,8 +743,9 @@
   }
   const ultimoDia = ym => `${ym}-${Core.pad2(new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate())}`;
 
-  function abrirInforme(id) {
-    const F = Fper(), doc = docDe(id, F);
+  /** F y hasta: solo si no es el periodo que se está viendo */
+  function abrirInforme(id, F, hasta) {
+    F = F || Fper(); const doc = docDe(id, F, hasta);
     S.infSel = { id, F, doc, pdf: null };
     $('#tInf').textContent = NOMBRE_INF[id];
     $('#previa').innerHTML = docHtml(doc);
@@ -1082,7 +1084,8 @@
     clearTimeout(tAviso); tAviso = setTimeout(() => { a.hidden = true; }, o.error ? 6000 : o.boton ? 5000 : 2500);
   }
 
-  const An = window.Analisis.crear({ S, esc, icono, euros, menos, nombreMes, nombreMesLargo, hoyIso, ultimoMes, abrirHoja, cerrarHojas, abrirMov, aviso, guardarPresupuesto });
+  const An = window.Analisis.crear({ S, esc, icono, euros, menos, nombreMes, nombreMesLargo, hoyIso, ultimoMes, abrirHoja, cerrarHojas, abrirMov, aviso, guardarPresupuesto,
+    informePresupuesto: (anio, hasta) => abrirInforme('presupuesto', { anio, mes: 'all', tipo: 'all', cats: [] }, hasta) });
 
   function enlazar() {
     An.enlazar();

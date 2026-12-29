@@ -45,7 +45,7 @@
 
   /* ---------- estilos ---------- */
   const FILL = { gasto: 'FCE4D6', ingreso: 'E2EFDA', neutro: 'E7EBEF', cab: 'F3F5F7' };
-  const FMT = { eur: '#,##0.00 "€"', eurDash: '#,##0.00 "€";-#,##0.00 "€";"–"', pct: '0.0%' };
+  const FMT = { eur: '#,##0.00 "€"', eurDash: '#,##0.00 "€";-#,##0.00 "€";"–"', pct: '0.0%', dif: '+#,##0.00 "€";-#,##0.00 "€";0.00 "€"' };
 
   function Estilos() {
     const fonts = ['<font><sz val="11"/><name val="Calibri"/></font>'];
@@ -109,7 +109,7 @@
           const col = sec.cols[j] || {};
           const base = { b: tot, top: tot ? 'medium' : undefined };
           if (c && typeof c === 'object') {
-            const fmt = c.f === 'pct' ? 'pct' : (sec.zeroDash ? 'eurDash' : 'eur');
+            const fmt = c.f === 'pct' ? 'pct' : c.f === 'dif' ? 'dif' : (sec.zeroDash ? 'eurDash' : 'eur');
             medir(j, textoCelda(c, sec) + '  ');
             return { n: c.f === 'pct' ? Math.round(c.n * 10000) / 10000 : c.n, s: st.get(Object.assign(base, { fmt, h: 'right' })) };
           }

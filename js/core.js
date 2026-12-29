@@ -226,9 +226,13 @@
       const k = claveCat(tipo, n), hay = Object.prototype.hasOwnProperty.call(partidas, k);
       return Object.assign({ nombre: n }, resumen(hay ? partidas[k] : null, real[n] || nada));
     });
-    const anual = previstas.reduce((s, n) => s + partidas[claveCat(tipo, n)], 0), todo = nada.map((_, i) => Object.values(real).reduce((s, v) => s + v[i], 0));
-    const porMes = todo.map((r, i) => { const n = i + 1 - desde + 1; return { m: i + 1, dentro: n > 0, real: r, toca: parte(anual, n) - parte(anual, n - 1), acReal: suma(todo, i + 1), acToca: parte(anual, n) }; });
-    return { desde, meses, mesesPeriodo, filas, total: resumen(anual, todo), porMes };
+    // los totales son la suma de las categorías, para que cuadren al céntimo
+    const anual = previstas.reduce((s, n) => s + partidas[claveCat(tipo, n)], 0), tocaTodo = n => previstas.reduce((s, x) => s + parte(partidas[claveCat(tipo, x)], n), 0);
+    const total = resumen(anual, nada.map((_, i) => Object.values(real).reduce((s, v) => s + v[i], 0)));
+    Object.assign(total, { techo: tocaTodo(mesesPeriodo), toca: tocaTodo(meses), tocaMes: tocaTodo(meses) - tocaTodo(meses - 1) }); total.dif = total.real - total.toca;
+    const todo = nada.map((_, i) => Object.values(real).reduce((s, v) => s + v[i], 0));
+    const porMes = todo.map((r, i) => { const n = i + 1 - desde + 1; return { m: i + 1, dentro: n > 0, real: r, toca: tocaTodo(n) - tocaTodo(n - 1), acReal: suma(todo, i + 1), acToca: tocaTodo(n) }; });
+    return { desde, meses, mesesPeriodo, filas, total, porMes };
   }
 
   function aniosConDatos(movs) {
@@ -463,7 +467,50 @@
     };
   }
 
-  const CONSTRUCTORES = { secretario: docSecretario, ordinarios: docOrdinarios, mensual: docMensual, anual: docAnual, meses: docMeses, catmeses: docCatMeses, detalle: docDetalle };
+  /* Presupuesto: lo previsto, la parte que toca hasta un mes, lo real y la diferencia.
+     ctx.pres = { '2027': partidas }, ctx.hasta = mes (por defecto, el último que ya ha llegado), ctx.hoy = 'AAAA-MM-DD' */
+  function docPresupuesto(ctx) {
+    const { cfg, cats, movs, F, hoy } = ctx, anio = F.anio, partidas = (ctx.pres || {})[anio] || {};
+    const ya = +hoy.slice(0, 4), tope = anio < ya ? 12 : anio === ya ? +hoy.slice(5, 7) : 0;
+    const hasta = Math.min(tope, ctx.hasta || tope), base = { id: 'presupuesto', titulo: `Presupuesto ${anio}`, orient: 'p', hoja: 'Presupuesto', notas: [], secciones: [] };
+    if (!Object.keys(partidas).length) return Object.assign(base, { meta: [], archivo: `Presupuesto_${anio}`, vacio: true });
+    const D = (c, tipo) => ({ n: c / 100, f: 'dif', mal: tipo === 'gasto' ? c > 0 : c < 0 }); // por encima en gastos o por debajo en ingresos
+    const orden = tipo => { const l = catsDe(cats, tipo); return (a, b) => (l.indexOf(a.nombre) + 1 || 99) - (l.indexOf(b.nombre) + 1 || 99); };
+    let desde = 1, sinPrever = false;
+    for (const [tipo, titulo] of [['gasto', 'GASTOS'], ['ingreso', 'INGRESOS']]) {
+      const r = seguirPresupuesto(movs, partidas, anio, hasta, tipo), filas = r.filas.filter(f => f.anual !== null || f.real).sort(orden(tipo)), t = r.total;
+      desde = r.desde;
+      if (!filas.length) continue;
+      if (!hasta) {
+        base.secciones.push({ titulo, tono: tipo, cols: [{ h: 'Categoría', w: 3 }, { h: 'Para el año', w: 1.4, num: true }, { h: 'Al mes', w: 1.3, num: true }],
+          filas: filas.map(f => ({ c: [f.nombre, E(f.anual), E(Math.round(f.anual / 12))] })).concat([{ c: ['TOTAL', E(t.anual), E(Math.round(t.anual / 12))], k: 'total' }]) });
+        continue;
+      }
+      if (filas.some(f => f.anual === null)) sinPrever = true;
+      base.secciones.push({ titulo, tono: tipo,
+        cols: [{ h: 'Categoría', w: 2.5 }, { h: desde > 1 ? 'Previsto' : 'Previsto año', w: 1.35, num: true }, { h: 'Toca', w: 1.25, num: true }, { h: 'Real', w: 1.25, num: true }, { h: 'Diferencia', w: 1.3, num: true }, { h: '% usado', w: 0.95, num: true }],
+        filas: filas.map(f => ({ c: [f.nombre, f.anual === null ? null : E(f.techo), f.anual === null ? null : E(f.toca), E(f.real), D(f.dif, tipo), f.techo ? P(f.real / f.techo) : null] }))
+          .concat([{ c: ['TOTAL', E(t.techo), E(t.toca), E(t.real), D(t.dif, tipo), t.techo ? P(t.real / t.techo) : null], k: 'total' }]) });
+    }
+    if (hasta) for (const [tipo, titulo] of [['gasto', 'GASTOS, MES A MES'], ['ingreso', 'INGRESOS, MES A MES']]) {
+      const r = seguirPresupuesto(movs, partidas, anio, hasta, tipo);
+      if (!r.total.anual) continue;
+      const ms = r.porMes.filter(x => x.dentro && x.m <= hasta);
+      base.secciones.push({ titulo, tono: tipo, junta: true, cols: [{ h: 'Mes', w: 2 }, { h: 'Toca', w: 1.3, num: true }, { h: 'Real', w: 1.3, num: true }, { h: 'Diferencia', w: 1.3, num: true }, { h: 'Acumulado', w: 1.3, num: true }],
+        filas: ms.map(x => ({ c: [cap(MESES[x.m - 1]), E(x.toca), E(x.real), D(x.real - x.toca, tipo), D(x.acReal - x.acToca, tipo)] }))
+          .concat([{ c: ['TOTAL', E(r.total.toca), E(r.total.real), D(r.total.dif, tipo), null], k: 'total' }]) });
+    }
+    if (hasta) base.notas.push('A cada mes le toca la doceava parte de lo previsto para el año. La diferencia es lo real menos lo que toca.');
+    if (hasta && desde > 1) base.notas.push(`Solo hay movimientos desde ${MESES[desde - 1]}: lo previsto es la parte del año de ${MESES[desde - 1]} a diciembre.`);
+    if (sinPrever) base.notas.push('Las categorías sin cifra prevista no estaban en el presupuesto.');
+    if (hasta && anio === ya && hasta === tope) base.notas.push(`${cap(MESES[hasta - 1])} aún no ha terminado: datos hasta el día ${+hoy.slice(8)}.`);
+    return Object.assign(base, {
+      meta: [['Nombre', cfg.nombre || ''], ['Año', String(anio)], ['Periodo', !hasta ? 'Todo el año' : hasta === desde ? cap(MESES[hasta - 1]) : `${cap(MESES[desde - 1])} a ${MESES[hasta - 1]}`]],
+      archivo: `Presupuesto_${anio}${hasta && hasta < 12 ? '_hasta_' + MESES[hasta - 1] : ''}`, vacio: !base.secciones.length
+    });
+  }
+
+  const CONSTRUCTORES = { secretario: docSecretario, ordinarios: docOrdinarios, mensual: docMensual, anual: docAnual, meses: docMeses, catmeses: docCatMeses, detalle: docDetalle, presupuesto: docPresupuesto };
   const construirInforme = (id, ctx) => CONSTRUCTORES[id](ctx);
 
   /** texto de una celda tal y como se ve en PDF y en pantalla */
@@ -472,7 +519,7 @@
     if (typeof c !== 'object') return String(c);
     if (c.f === 'pct') return (Math.round(c.n * 1000) / 10).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
     if (sec && sec.zeroDash && Math.abs(c.n) < 0.005) return '–';
-    return eur(c.n);
+    return (c.f === 'dif' && c.n >= 0.005 ? '+' : '') + eur(c.n);
   }
 
   g.Core = {

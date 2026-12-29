@@ -15,7 +15,7 @@
     return /^\d+(\.\d{1,2})?$/.test(s) ? Math.round(Number(s) * 100) : NaN;
   }
 
-  /** d = { S, esc, icono, euros, nombreMes, hoyIso, ultimoMes, abrirHoja, cerrarHojas, aviso, verMovimientos, guardarPresupuesto } */
+  /** d = { S, esc, icono, euros, nombreMes, hoyIso, ultimoMes, abrirHoja, cerrarHojas, aviso, verMovimientos, guardarPresupuesto, informePresupuesto } */
   function crear(d) {
     const { S, esc, icono, euros, nombreMes } = d;
     const P = { anio: null, mes: null, tipo: 'gasto', solo: false, cat: null, borrador: null };
@@ -187,6 +187,7 @@
       });
       $('#prHacer').addEventListener('click', () => editar(null));
       $('#prCopiar').addEventListener('click', () => editar(del(P.anio - 1)));
+      $('#prInforme').addEventListener('click', () => d.informePresupuesto(P.anio, P.mes));
       $('#prCambiar').addEventListener('click', () => editar(del(P.anio)));
       $('#edTipo').addEventListener('change', () => { $('#edError').textContent = ''; pintarEdicion(); });
       $('#edLista').addEventListener('input', e => { P.borrador[e.target.dataset.k] = e.target.value; $('#edError').textContent = ''; sumar(); });
