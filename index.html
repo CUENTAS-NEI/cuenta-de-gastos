@@ -128,6 +128,24 @@
           <label><input type="radio" name="ambito" value="anio"><span>Todo el año</span></label>
         </div>
         <div class="an-tapa" id="anTapa" hidden>
+          <div class="seg en-tapa" id="anTema" role="radiogroup" aria-label="Qué estudiar">
+            <label><input type="radio" name="antema" value="datos" checked><span>Tus datos</span></label>
+            <label><input type="radio" name="antema" value="presupuesto"><span>Presupuesto</span></label>
+          </div>
+          <div id="prTapa" hidden>
+            <div class="periodo">
+              <button type="button" class="icono" id="prAnt" aria-label="Año anterior"><svg class="i" aria-hidden="true"><use href="#i-ant"/></svg></button>
+              <span class="p-texto quieto">Año <span id="prAnio"></span></span>
+              <button type="button" class="icono" id="prSig" aria-label="Año siguiente"><svg class="i" aria-hidden="true"><use href="#i-sig"/></svg></button>
+            </div>
+            <div id="prCifras">
+              <p class="hero-et" id="prEt"></p>
+              <p class="an-num" id="prNum"></p>
+              <div class="pr-barra" id="prBarra" aria-hidden="true"></div>
+              <p class="pr-frase" id="prFrase"></p>
+            </div>
+          </div>
+          <div id="anTapaDatos">
           <p class="hero-et" id="anEt"></p>
           <p class="an-num" id="anNum"></p>
           <div class="an-mandos">
@@ -137,6 +155,7 @@
             </div>
             <div class="seg mini en-tapa" id="anRango" role="radiogroup" aria-label="Cuántos meses"></div>
             <button type="button" class="an-cats" id="anCats" aria-haspopup="dialog"></button>
+          </div>
           </div>
         </div>
         <h2 class="tapa-tit" id="tAjustes" hidden>Ajustes</h2>
@@ -183,6 +202,34 @@
 
       <!-- ANÁLISIS -->
       <section class="vista" id="v-analisis" hidden aria-label="Análisis">
+        <div id="prVista" hidden>
+          <div class="pr-vacio" id="prVacio">
+            <h2 id="prVacioT"></h2>
+            <p>Pon lo que prevés para todo el año en cada categoría. Cada mes verás si vas por encima o por debajo de la parte que toca.</p>
+            <div class="botones"><button type="button" class="btn primario" id="prHacer">Hacer el presupuesto</button><button type="button" class="btn" id="prCopiar"></button></div>
+          </div>
+          <div id="prCuerpo" hidden>
+            <div class="pr-mandos">
+              <div class="seg mini" id="prTipo" role="radiogroup" aria-label="Gastos o ingresos">
+                <label><input type="radio" name="prtipo" value="gasto" checked><span>Gastos</span></label>
+                <label><input type="radio" name="prtipo" value="ingreso"><span>Ingresos</span></label>
+              </div>
+              <div class="pr-hasta" id="prMandos"><label>Hasta <select id="prMes"></select></label><label class="pr-solo"><input type="checkbox" id="prSolo"><span>Solo ese mes</span></label></div>
+            </div>
+            <p class="nota" id="prAviso" hidden></p>
+            <div class="bloques">
+              <section class="bloque"><div class="bloque-cab"><h2>Por categorías</h2></div>
+                <p class="an-dif" id="prResumen"></p><p class="nota" id="prParte"></p>
+                <ul class="pr-cats" id="prCats"></ul><p class="nota" id="prSin"></p></section>
+              <section class="bloque" id="prMesesCaja"><div class="bloque-cab"><h2>Mes a mes</h2></div>
+                <div class="lienzo" id="prGraf"></div><p class="nota" id="prGrafNota"></p>
+                <div class="desliza"><table class="tabla pr-tabla" id="prTabla"></table></div></section>
+            </div>
+            <div class="pr-fin"><button type="button" class="btn" id="prCambiar">Cambiar el presupuesto</button>
+              <p class="nota" id="prGuardado">De momento el presupuesto se guarda solo en este dispositivo, no en tu hoja de Google.</p></div>
+          </div>
+        </div>
+        <div id="anDatos">
         <p class="vacio" id="anVacio" hidden>No hay nada que estudiar con lo que has elegido. Prueba con otras categorías o más meses.</p>
         <div id="anCuerpo">
           <section class="bloque"><div class="bloque-cab"><h2>Lo que destaca</h2></div><ul class="destaca" id="anDestaca"></ul></section>
@@ -207,6 +254,7 @@
               <div class="an-paso"><button type="button" class="icono" id="anDAnt" aria-label="Mes anterior"><svg class="i" aria-hidden="true"><use href="#i-ant"/></svg></button><span id="anDMes"></span><button type="button" class="icono" id="anDSig" aria-label="Mes siguiente"><svg class="i" aria-hidden="true"><use href="#i-sig"/></svg></button></div></div>
               <div class="dias" id="anDias"></div><p class="nota" id="anDNota"></p></section>
           </div>
+        </div>
         </div>
       </section>
 
@@ -356,6 +404,30 @@
     </div>
   </div>
 
+  <!-- Hoja: poner o cambiar el presupuesto de un año -->
+  <div class="hoja-fondo" id="hojaEdPres" hidden>
+    <form class="hoja" id="formPres" role="dialog" aria-modal="true" aria-labelledby="tEdPres" novalidate>
+      <div class="hoja-cab"><h2 id="tEdPres">Presupuesto</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo">
+        <div class="seg" id="edTipo" role="radiogroup" aria-label="Gastos o ingresos">
+          <label><input type="radio" name="edtipo" value="gasto" checked><span>Gastos</span></label>
+          <label><input type="radio" name="edtipo" value="ingreso"><span>Ingresos</span></label>
+        </div>
+        <p class="nota" id="edRef"></p><div class="ed-lista" id="edLista"></div></div>
+      <div class="hoja-pie"><p class="error" id="edError" role="alert"></p><p class="ed-total" id="edTotal"></p><button type="submit" class="btn primario">Guardar</button></div>
+    </form>
+  </div>
+
+  <!-- Hoja: una categoría del presupuesto, mes a mes -->
+  <div class="hoja-fondo" id="hojaPres" hidden>
+    <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tPres">
+      <div class="hoja-cab"><h2 id="tPres"></h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo"><div class="cat-cifra"><p class="num" id="hpNum"></p><p id="hpSub"></p></div>
+        <div class="lienzo" id="hpGraf"></div><div class="desliza"><table class="tabla pr-tabla" id="hpTabla"></table></div></div>
+      <div class="hoja-pie"><button type="button" class="btn primario" id="hpVer">Ver sus movimientos</button></div>
+    </div>
+  </div>
+
   <!-- Hoja: los movimientos que hay detrás de una cifra -->
   <div class="hoja-fondo" id="hojaLista" hidden>
     <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tLista">
@@ -415,6 +487,7 @@
   <script src="js/xlsx.js"></script>
   <script src="js/pdf.js"></script>
   <script src="js/acceso.js"></script>
+  <script src="js/presupuesto.js"></script>
   <script src="js/analisis.js"></script>
   <script src="js/app.js"></script>
 </body>

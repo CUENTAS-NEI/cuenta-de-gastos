@@ -7,10 +7,10 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
 
-  /** d = { S, esc, icono, euros, menos, nombreMes, nombreMesLargo, hoyIso, ultimoMes, abrirHoja, abrirMov } */
+  /** d = { S, esc, icono, euros, menos, nombreMes, nombreMesLargo, hoyIso, ultimoMes, abrirHoja, cerrarHojas, abrirMov, aviso, guardarPresupuesto } */
   function crear(d) {
     const { S, esc, icono, euros, menos, nombreMes, nombreMesLargo } = d;
-    const A = { tipo: 'gasto', rango: 'todo', fuera: { gasto: [], ingreso: [] }, mes: null, contra: null, orden: 'c' };
+    const A = { tema: 'datos', tipo: 'gasto', rango: 'todo', fuera: { gasto: [], ingreso: [] }, mes: null, contra: null, orden: 'c' };
     const DS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
     const PEQUENO = 1000; // céntimos: por debajo, gasto pequeño
 
@@ -25,7 +25,14 @@
     const verbo = () => A.tipo === 'gasto' ? 'Gastado' : 'Ingresado';
     const abrev = (ym, conAnio) => Core.cap(Core.MES_C[+ym.slice(5) - 1]) + (conAnio ? ' ' + ym.slice(2, 4) : '');
 
+    // el presupuesto es otro tema de este apartado, con su propio año
+    const Pres = g.Presupuesto.crear(Object.assign({}, d, { pintar: () => pintar(), verMovimientos: (t, sub, l) => abrirLista(t, sub, l) }));
+
     function pintar() {
+      const pres = A.tema === 'presupuesto';
+      $(`#anTema input[value="${A.tema}"]`).checked = true;
+      $('#anTapaDatos').hidden = $('#anDatos').hidden = pres; $('#prTapa').hidden = $('#prVista').hidden = !pres;
+      if (pres) { Pres.pintar(); return; }
       const total = todosLosMeses(), meses = mesesA(), lista = base();
       if (meses.indexOf(A.mes) < 0) A.mes = meses[meses.length - 1] || d.ultimoMes();
       if (total.indexOf(A.contra) < 0 || A.contra === A.mes) A.contra = Core.ymAnterior(A.mes);
@@ -175,6 +182,8 @@
     }
 
     function enlazar() {
+      Pres.enlazar();
+      $('#anTema').addEventListener('change', e => { A.tema = e.target.value; pintar(); });
       $('#anRango').addEventListener('change', e => { A.rango = e.target.value === 'todo' ? 'todo' : +e.target.value; pintar(); });
       $('#anTipo').addEventListener('change', e => { A.tipo = e.target.value; pintar(); });
       $('#anCats').addEventListener('click', () => { pintarHojaCats(); d.abrirHoja('#hojaAnCats'); });

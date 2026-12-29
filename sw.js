@@ -1,8 +1,8 @@
 /* Mis Cuentas — service worker: la app abre al instante, con o sin cobertura.
    Cada versión se guarda entera y de una vez, y la app siempre sale de esa copia.
    IMPORTANTE: al cambiar cualquier archivo hay que subir el número de VERSION; si no, los móviles no lo reciben. */
-const VERSION = 'mis-cuentas-v11';
-const ARCHIVOS = ['./', 'index.html', 'css/app.css', 'js/core.js', 'js/charts.js', 'js/xlsx.js', 'js/pdf.js', 'js/acceso.js', 'js/analisis.js', 'js/app.js',
+const VERSION = 'mis-cuentas-v12';
+const ARCHIVOS = ['./', 'index.html', 'css/app.css', 'js/core.js', 'js/charts.js', 'js/xlsx.js', 'js/pdf.js', 'js/acceso.js', 'js/presupuesto.js', 'js/analisis.js', 'js/app.js',
   'vendor/pdf-lib.min.js', 'vendor/fuente/fira-Regular.woff', 'vendor/fuente/fira-Medium.woff', 'vendor/fuente/fira-SemiBold.woff',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

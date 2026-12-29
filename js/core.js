@@ -203,6 +203,34 @@
     return [...g.values()].sort((a, b) => b.c - a.c);
   }
 
+  /* ---------- presupuesto anual ----------
+     partidas = { 'gasto|Vivienda': céntimos al año, ... }. A cada mes le toca la doceava parte.
+     Si el año es el primero con datos y no empieza en enero, solo cuentan los meses desde el primero anotado. */
+  function seguirPresupuesto(movs, partidas, anio, mes, tipo, solo) {
+    const primero = movs.reduce((a, m) => m.fecha < a ? m.fecha : a, '9999');
+    const desde = +primero.slice(0, 4) === anio ? +primero.slice(5, 7) : 1;
+    const mesesPeriodo = 13 - desde, meses = Math.max(0, mes - desde + 1);
+    const parte = (anual, n) => Math.round((anual || 0) * Math.max(0, n) / 12);
+    const real = {}; // categoría -> 12 meses
+    for (const m of movs) {
+      if (m.tipo !== tipo || +m.fecha.slice(0, 4) !== anio || (solo && m.categoria !== solo)) continue;
+      (real[m.categoria] = real[m.categoria] || new Array(12).fill(0))[+m.fecha.slice(5, 7) - 1] += cents(m.importe);
+    }
+    const previstas = Object.keys(partidas).filter(k => k.startsWith(tipo + '|')).map(k => k.slice(tipo.length + 1));
+    const suma = (v, n) => v.slice(0, n).reduce((a, b) => a + b, 0), nada = new Array(12).fill(0);
+    const resumen = (anual, v) => {
+      const r = suma(v, mes), toca = parte(anual, meses);
+      return { anual, techo: parte(anual, mesesPeriodo), toca, real: r, dif: r - toca, realMes: mes ? v[mes - 1] : 0, tocaMes: toca - parte(anual, meses - 1) };
+    };
+    const filas = [...new Set(previstas.concat(Object.keys(real)))].map(n => {
+      const k = claveCat(tipo, n), hay = Object.prototype.hasOwnProperty.call(partidas, k);
+      return Object.assign({ nombre: n }, resumen(hay ? partidas[k] : null, real[n] || nada));
+    });
+    const anual = previstas.reduce((s, n) => s + partidas[claveCat(tipo, n)], 0), todo = nada.map((_, i) => Object.values(real).reduce((s, v) => s + v[i], 0));
+    const porMes = todo.map((r, i) => { const n = i + 1 - desde + 1; return { m: i + 1, dentro: n > 0, real: r, toca: parte(anual, n) - parte(anual, n - 1), acReal: suma(todo, i + 1), acToca: parte(anual, n) }; });
+    return { desde, meses, mesesPeriodo, filas, total: resumen(anual, todo), porMes };
+  }
+
   function aniosConDatos(movs) {
     return [...new Set(movs.map(m => +m.fecha.slice(0, 4)))].sort((a, b) => a - b);
   }
@@ -452,6 +480,6 @@
     FILTRO_VACIO, claveCat, pasa, filtrar, hayFiltroDeContenido, ordenar,
     ymDe, ymAnterior, saldoIni, saldoFin, saldoSugerido,
     totales, catsDe, porCategoria, mesesRango, etiquetaMes,
-    serieMensual, sinAcentos, raiz, faltan, iguales, habituales, porConcepto, aniosConDatos, periodoEfectivo, periodoDeInforme, INFORMES, construirInforme, catsOrdinarias, textoCelda
+    serieMensual, sinAcentos, raiz, faltan, iguales, habituales, porConcepto, seguirPresupuesto, aniosConDatos, periodoEfectivo, periodoDeInforme, INFORMES, construirInforme, catsOrdinarias, textoCelda
   };
 })(typeof window !== 'undefined' ? window : globalThis);

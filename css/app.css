@@ -340,6 +340,38 @@ input::placeholder { color: var(--ink-3); opacity: 1; }
 .dias small { font-size: .78rem; line-height: 1.1; color: var(--ink-3); } .dias button small { color: var(--ink-2); }
 .dias b { align-self: flex-end; font-weight: 500; font-size: .94rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 @media (max-width: 389px) { .dias button { padding: 4px; } .dias b { font-size: .86rem; } }
+/* presupuesto */
+#anTema { margin: 4px 0 14px; } #prTapa .periodo { margin-top: -6px; }
+.p-texto.quieto { cursor: default; } .p-texto.quieto:hover { background: none; }
+.p-texto.quieto span { font-variant-numeric: tabular-nums; }
+#prCifras { padding-top: 6px; }
+.pr-barra { position: relative; height: 14px; margin: 12px 0 4px; border-radius: 0 5px 5px 0; background: var(--tapa-linea); }
+.pr-barra i { display: block; height: 100%; min-width: 3px; border-radius: 0 5px 5px 0; }
+.pr-barra b { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--tapa-ink); box-shadow: 0 0 0 2px var(--tapa); }
+.pr-frase { color: var(--tapa-2); margin-top: 10px; } .pr-frase b { color: var(--tapa-ink); font-weight: 500; }
+.pr-vacio { padding: 30px 0; max-width: 520px; } .pr-vacio h2 { font-size: 1.25rem; } .pr-vacio p { color: var(--ink-2); margin: 8px 0 18px; }
+.pr-mandos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding-top: 18px; }
+.pr-hasta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--ink-2); font-size: .94rem; } .pr-hasta label { display: inline-flex; align-items: center; gap: 8px; }
+.pr-hasta select { height: 40px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--ink); font-weight: 500; }
+.pr-solo { min-height: 40px; cursor: pointer; } .pr-solo input { width: 20px; height: 20px; margin: 0; accent-color: var(--accion); }
+.pr-cats { list-style: none; margin: 6px 0 0; padding: 0; } .pr-cats li + li { border-top: 1px solid var(--rule-2); }
+.pr-cat { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: baseline; width: calc(100% + 16px); margin: 0 -8px; padding: 12px 8px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.pr-cat:hover { background: var(--rule-2); }
+.pr-cat .num { font-weight: 500; } .pr-cat .num small { font-weight: 400; color: var(--ink-3); font-size: .92rem; }
+.pr-cat > small { grid-column: 1 / -1; color: var(--ink-3); font-size: .9rem; margin-top: -1px; } .pr-cat > small.pasa { color: var(--ink); font-weight: 500; }
+.pr-b { grid-column: 1 / -1; position: relative; display: block; height: 10px; border-radius: 0 4px 4px 0; background: var(--rule); }
+.pr-b i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--ink-3); } .pr-b i.pasa { background: var(--c-pr); }
+.pr-b b { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--bg); }
+.gasto-pr { --c-pr: var(--c-gasto); --t-pr: var(--gasto-1); } .ingreso-pr { --c-pr: var(--c-ingreso); --t-pr: var(--ingreso-1); }
+.media-ej { display: inline-block; width: 2px; height: 14px; background: var(--ink); vertical-align: -2px; margin-right: 7px; }
+.raya-ej { display: inline-block; width: 18px; border-top: 2px dashed var(--ink); vertical-align: 4px; margin-right: 7px; }
+.referencia { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.pr-tabla { font-variant-numeric: tabular-nums; } .pr-tabla th[scope="row"] { font-weight: 400; color: var(--ink); border-bottom-color: var(--rule-2); } .pr-tabla tr.sel > * { background: var(--rule-2); } .pr-tabla tr.sel th { font-weight: 500; }
+.pr-tabla .pasa { color: var(--t-pr); font-weight: 500; }
+.pr-fin { margin-top: 26px; }
+.ed-lista { display: grid; } .ed-fila { display: grid; grid-template-columns: 1fr 138px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rule-2); } .ed-fila:last-child { border-bottom: 0; }
+.ed-fila small { display: block; color: var(--ink-3); font-size: .88rem; } .ed-fila input { text-align: right; }
+.ed-total { margin-right: auto; } .ed-total b { display: block; font-weight: 500; font-size: 1.12rem; line-height: 1.2; } .ed-total small { color: var(--ink-3); font-size: .88rem; }
 .an-total { margin-right: auto; align-self: center; font-weight: 500; }
 
 /* ---------- hojas ---------- */

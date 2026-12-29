@@ -8,7 +8,7 @@
 
   const icono = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
-  const LS = { cx: 'mc.conexion', datos: 'mc.datos', cola: 'mc.cola', cierres: 'mc.cierres', saldos: 'mc.saldos', saldosPend: 'mc.saldosPendientes', saldosMig: 'mc.saldosSubidos' };
+  const LS = { cx: 'mc.conexion', datos: 'mc.datos', cola: 'mc.cola', cierres: 'mc.cierres', saldos: 'mc.saldos', saldosPend: 'mc.saldosPendientes', saldosMig: 'mc.saldosSubidos', pres: 'mc.presupuestos', presPend: 'mc.presupuestosPendientes' };
   const leer = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* almacenamiento lleno o bloqueado */ } };
   const borrarLS = k => { try { localStorage.removeItem(k); } catch (e) { } };
@@ -28,6 +28,8 @@
     data: null,             // {cfg, cats, movs}; movs = los de la hoja + los que están por subir (pend: true)
     saldos: {},             // { 'YYYY-MM': céntimos al terminar el mes } — los anota el usuario
     saldosHoja: false,      // ¿la hoja de Google guarda los saldos (pestaña Saldos)?
+    pres: {},               // { '2027': { 'gasto|Vivienda': céntimos al año } }
+    presHoja: false,        // ¿la hoja de Google guarda los presupuestos (pestaña Presupuesto)?
     sync: null,             // fecha de la última sincronización
     sinRed: false,
     alias: {},              // id provisional -> id en la hoja, de lo subido en esta sesión
@@ -77,7 +79,7 @@
         ponerDatos(j.data);
       });
       ajustarPeriodo(); render();
-      sincronizarSaldos();
+      sincronizarSaldos(); sincronizarPresupuestos();
       return true;
     } catch (e) {
       if (e.code === 'AUTH') { claveCaducada(); return false; }
@@ -199,6 +201,39 @@
     }
   }
 
+  /* Presupuestos: igual que los saldos. Se guardan en el dispositivo y, si el Apps Script lo admite, en la pestaña Presupuesto. */
+  let subiendoPres = false, presNoAdmite = false;
+  function guardarPresupuesto(anio, partidas) {
+    if (Object.keys(partidas).length) S.pres[anio] = partidas; else delete S.pres[anio];
+    guardar(LS.pres, S.pres);
+    guardar(LS.presPend, Object.assign(leer(LS.presPend) || {}, { [anio]: true }));
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); // que el móvil no lo borre para hacer sitio
+    sincronizarPresupuestos();
+  }
+  async function sincronizarPresupuestos() {
+    if (subiendoPres || presNoAdmite || !S.cx) return;
+    subiendoPres = true;
+    const pend = () => leer(LS.presPend) || {};
+    try {
+      let j = await api('getPresupuestos'), hubo = false; // falla con «Acción desconocida» si el script es antiguo
+      for (const a of Object.keys(pend())) {
+        const envio = JSON.stringify(S.pres[a] || {});
+        await api('setPresupuesto', { anio: +a, partidas: JSON.parse(envio) });
+        hubo = true;
+        if (JSON.stringify(S.pres[a] || {}) === envio) { const p = pend(); delete p[a]; guardar(LS.presPend, p); } // si no, ha cambiado mientras subía
+      }
+      if (hubo) j = await api('getPresupuestos');
+      const p = pend(), nuevo = Object.assign({}, j.presupuestos || {});
+      Object.keys(p).forEach(a => { if (S.pres[a]) nuevo[a] = S.pres[a]; else delete nuevo[a]; });
+      S.presHoja = true; S.pres = nuevo; guardar(LS.pres, S.pres);
+      if (S.data && S.vista === 'analisis' && !hojaAbierta()) render();
+    } catch (e) { S.presHoja = false; if (/Acción desconocida/.test(e.message)) presNoAdmite = true; }
+    finally {
+      subiendoPres = false;
+      if (S.presHoja && Object.keys(pend()).length) setTimeout(sincronizarPresupuestos, 500);
+    }
+  }
+
   const hora = d => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   /** solo se ve cuando hay algo que saber */
   function pintarEstado() {
@@ -215,7 +250,7 @@
     ['mc.filtros', 'mc.ultimaCategoria'].forEach(borrarLS); // de versiones anteriores
     S.abrir = new URLSearchParams(location.search).get('abrir'); // accesos directos del icono
     if (S.abrir || history.state) history.replaceState(null, '', location.pathname); // al recargar se empieza de cero
-    S.saldos = leer(LS.saldos) || {};
+    S.saldos = leer(LS.saldos) || {}; S.pres = leer(LS.pres) || {};
 
     S.cx = leer(LS.cx); S.recordar = !!S.cx;
     if (!S.cx) S.cx = SS.leer(LS.cx);
@@ -822,6 +857,7 @@
       fila('Categorías', `${cats.filter(c => c.tipo === 'gasto').length} de gasto y ${cats.filter(c => c.tipo === 'ingreso').length} de ingreso`) +
       fila('Movimientos', movs.length + (n ? ` (${n} por subir)` : '')) +
       fila('Meses cerrados', nSaldos ? `${nSaldos} ${S.saldosHoja ? '(en tu hoja, pestaña Saldos)' : '(guardados en este dispositivo)'}` : 'Ninguno') +
+      fila('Presupuestos', Object.keys(S.pres).length ? `${Object.keys(S.pres).sort().join(', ')} ${S.presHoja ? '(en tu hoja, pestaña Presupuesto)' : '(guardados en este dispositivo)'}` : 'Ninguno') +
       fila('Actualizado', S.sync ? S.sync.toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '—');
     $('#ajSesion').textContent = S.recordar
       ? 'Este dispositivo recuerda tu sesión: entras directamente al abrir la app.'
@@ -1046,7 +1082,7 @@
     clearTimeout(tAviso); tAviso = setTimeout(() => { a.hidden = true; }, o.error ? 6000 : o.boton ? 5000 : 2500);
   }
 
-  const An = window.Analisis.crear({ S, esc, icono, euros, menos, nombreMes, nombreMesLargo, hoyIso, ultimoMes, abrirHoja, abrirMov });
+  const An = window.Analisis.crear({ S, esc, icono, euros, menos, nombreMes, nombreMesLargo, hoyIso, ultimoMes, abrirHoja, cerrarHojas, abrirMov, aviso, guardarPresupuesto });
 
   function enlazar() {
     An.enlazar();
