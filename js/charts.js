@@ -12,6 +12,7 @@
     return { hi, ticks };
   }
   const NF = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' });
+  const NF0 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' });
   const corto = v => v >= 10000 ? NF.format(Math.round(v / 100) / 10) + ' mil' : NF.format(v);
   const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
 
@@ -30,20 +31,22 @@
   }
 
   /** columnas por mes.
-      datos = [{ ym, et, ...valores }]; opts = { series: [{k, color}], sel: ym|null, alto, aria, html(d), alTocar(d) }
+      datos = [{ ym, et, ...valores }]; opts = { series: [{k, color}], sel: ym|null, alto, aria, html(d), alTocar(d), valores }
+      valores: la cifra encima de cada columna, sin eje (para pocas columnas y una sola serie).
       Con ratón enseña el detalle al pasar; al tocar un mes llama a alTocar. */
   function columnas(cont, datos, opts) {
     cont.innerHTML = '';
     if (!datos.length) return;
-    const W = Math.max(260, cont.clientWidth), H = opts.alto || 210, m = { t: 10, r: 4, b: 26, l: 46 };
+    const W = Math.max(260, cont.clientWidth), H = opts.alto || 210, m = opts.valores ? { t: 26, r: 0, b: 26, l: 0 } : { t: 10, r: 4, b: 26, l: 46 };
     const iw = W - m.l - m.r, ih = H - m.t - m.b, S = opts.series;
     const sc = escala(Math.max(...datos.flatMap(d => S.map(s => d[s.k]))), 4), Y = v => m.t + ih - v / sc.hi * ih;
     const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.aria });
-    sc.ticks.forEach(t => {
+    if (opts.valores) { sc.hi = Math.max(1, ...datos.map(d => d[S[0].k])); svg.appendChild(el('line', { x1: 0, x2: W, y1: Y(0), y2: Y(0), class: 'eje' })); }
+    else sc.ticks.forEach(t => {
       svg.appendChild(el('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), class: t === 0 ? 'eje' : 'rejilla' }));
       const tx = el('text', { x: m.l - 8, y: Y(t) + 4, 'text-anchor': 'end', class: 'tick' }); tx.textContent = corto(t); svg.appendChild(tx);
     });
-    const banda = iw / datos.length, bw = Math.max(3, Math.min(22, (banda - 10 - 2 * (S.length - 1)) / S.length));
+    const banda = iw / datos.length, bw = Math.max(3, Math.min(opts.valores ? 24 : 22, (banda - 10 - 2 * (S.length - 1)) / S.length));
     const grupo = bw * S.length + 2 * (S.length - 1);
     const paso = Math.max(1, Math.ceil(datos.length / Math.max(1, Math.floor(iw / 36)))); // no amontonar etiquetas
     const zonas = [];
@@ -55,6 +58,9 @@
         const x = cx - grupo / 2 + j * (bw + 2), h = Math.max(1.5, Y(0) - Y(v)), y = Y(0) - h, r = Math.min(4, bw / 2, h);
         gr.appendChild(el('path', { d: `M${x},${Y(0)}V${y + r}a${r},${r} 0 0 1 ${r},${-r}h${bw - 2 * r}a${r},${r} 0 0 1 ${r},${r}V${Y(0)}Z`, fill: `var(${s.color})` }));
       });
+      if (opts.valores) {
+        const v = d[S[0].k], tx = el('text', { x: cx, y: Y(v) - 8, 'text-anchor': 'middle', class: 'cifra' }); tx.textContent = NF0.format(v); gr.appendChild(tx);
+      }
       if (sel || (datos.length - 1 - i) % paso === 0) {
         const tx = el('text', { x: cx, y: H - 8, 'text-anchor': 'middle', class: 'tick' }); tx.textContent = d.et; gr.appendChild(tx);
       }

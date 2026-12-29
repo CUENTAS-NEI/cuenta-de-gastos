@@ -203,16 +203,6 @@
     return [...g.values()].sort((a, b) => b.c - a.c);
   }
 
-  /** media mensual por categoría en los (hasta 6) meses con datos anteriores a ym; null si hay menos de dos */
-  function mediasPorCategoria(movs, tipo, ym) {
-    const meses = mesesRango(movs, 'all').filter(k => k < ym).slice(-6);
-    if (meses.length < 2) return null;
-    const en = new Set(meses), por = {};
-    for (const m of movs) if (m.tipo === tipo && en.has(m.fecha.slice(0, 7))) por[m.categoria] = (por[m.categoria] || 0) + cents(m.importe);
-    Object.keys(por).forEach(k => { por[k] = Math.round(por[k] / meses.length); });
-    return { meses: meses.length, por };
-  }
-
   function aniosConDatos(movs) {
     return [...new Set(movs.map(m => +m.fecha.slice(0, 4)))].sort((a, b) => a - b);
   }
@@ -462,6 +452,6 @@
     FILTRO_VACIO, claveCat, pasa, filtrar, hayFiltroDeContenido, ordenar,
     ymDe, ymAnterior, saldoIni, saldoFin, saldoSugerido,
     totales, catsDe, porCategoria, mesesRango, etiquetaMes,
-    serieMensual, sinAcentos, raiz, faltan, iguales, habituales, porConcepto, mediasPorCategoria, aniosConDatos, periodoEfectivo, periodoDeInforme, INFORMES, construirInforme, catsOrdinarias, textoCelda
+    serieMensual, sinAcentos, raiz, faltan, iguales, habituales, porConcepto, aniosConDatos, periodoEfectivo, periodoDeInforme, INFORMES, construirInforme, catsOrdinarias, textoCelda
   };
 })(typeof window !== 'undefined' ? window : globalThis);

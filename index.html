@@ -88,6 +88,7 @@
     <symbol id="i-resumen" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
     <symbol id="i-movs" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
     <symbol id="i-informes" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-analisis" viewBox="0 0 24 24"><path d="M3 20h18M4 14.5l5-5 4 3.5 7-8M15.5 5H20v4.5"/></symbol>
     <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   </svg>
 
@@ -97,8 +98,9 @@
       <nav class="pestanas" aria-label="Secciones">
         <button type="button" data-v="resumen" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-resumen"/></svg><span>Resumen</span></button>
         <button type="button" data-v="movs"><svg class="i" aria-hidden="true"><use href="#i-movs"/></svg><span>Movimientos</span></button>
+        <button type="button" data-v="analisis"><svg class="i" aria-hidden="true"><use href="#i-analisis"/></svg><span>Análisis</span></button>
         <button type="button" data-v="informes"><svg class="i" aria-hidden="true"><use href="#i-informes"/></svg><span>Informes</span></button>
-        <button type="button" class="anotar" id="btnAnotar"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg><span>Anotar</span></button>
+        <button type="button" class="anotar" id="btnAnotar" aria-label="Anotar"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg><span>Anotar</span></button>
       </nav>
       <button type="button" class="estado" id="estado" aria-live="polite" hidden></button>
       <button id="btnRecargar" class="icono" type="button" aria-label="Actualizar datos" title="Actualizar datos"><svg class="i" aria-hidden="true"><use href="#i-recargar"/></svg></button>
@@ -125,6 +127,18 @@
           <label><input type="radio" name="ambito" value="mes" checked><span>Cierre de mes</span></label>
           <label><input type="radio" name="ambito" value="anio"><span>Todo el año</span></label>
         </div>
+        <div class="an-tapa" id="anTapa" hidden>
+          <p class="hero-et" id="anEt"></p>
+          <p class="an-num" id="anNum"></p>
+          <div class="an-mandos">
+            <div class="seg mini en-tapa" id="anTipo" role="radiogroup" aria-label="Gastos o ingresos">
+              <label><input type="radio" name="antipo" value="gasto" checked><span>Gastos</span></label>
+              <label><input type="radio" name="antipo" value="ingreso"><span>Ingresos</span></label>
+            </div>
+            <div class="seg mini en-tapa" id="anRango" role="radiogroup" aria-label="Cuántos meses"></div>
+            <button type="button" class="an-cats" id="anCats" aria-haspopup="dialog"></button>
+          </div>
+        </div>
         <h2 class="tapa-tit" id="tAjustes" hidden>Ajustes</h2>
       </div>
     </div>
@@ -142,8 +156,8 @@
                 <label><input type="radio" name="rtipo" value="ingreso"><span>Ingresos</span></label>
               </div>
             </div>
+            <div class="reparto" id="gReparto" role="img"></div>
             <ul class="categorias" id="gCat"></ul>
-            <p class="nota" id="notaMedia" hidden></p>
           </section>
           <section class="bloque" aria-labelledby="tGMeses">
             <div class="bloque-cab"><h2 id="tGMeses">Mes a mes</h2>
@@ -165,6 +179,35 @@
         <p class="cuenta" id="cuenta" hidden></p>
         <ol class="lista" id="lista"></ol>
         <button type="button" class="btn" id="masMovs" hidden>Mostrar más</button>
+      </section>
+
+      <!-- ANÁLISIS -->
+      <section class="vista" id="v-analisis" hidden aria-label="Análisis">
+        <p class="vacio" id="anVacio" hidden>No hay nada que estudiar con lo que has elegido. Prueba con otras categorías o más meses.</p>
+        <div id="anCuerpo">
+          <section class="bloque"><div class="bloque-cab"><h2>Lo que destaca</h2></div><ul class="destaca" id="anDestaca"></ul></section>
+          <div class="bloques">
+            <section class="bloque"><div class="bloque-cab"><h2>Evolución</h2></div>
+              <div class="lienzo" id="anEvo"></div><p class="nota" id="anEvoNota"></p></section>
+            <section class="bloque" id="anCompara"><div class="bloque-cab"><h2>Compara dos meses</h2></div>
+              <div class="an-meses"><select id="anMesA" aria-label="Mes que se estudia"></select><span>con</span><select id="anMesB" aria-label="Mes con el que se compara"></select></div>
+              <p class="an-dif" id="anDif"></p><ul class="dif" id="anFilas"></ul></section>
+          </div>
+          <section class="bloque"><div class="bloque-cab"><h2>Categorías y meses</h2></div>
+            <div class="desliza calor-caja" id="anTablaCaja"><table id="anTabla"></table></div>
+            <p class="nota">En euros, sin céntimos. Más color, más importe dentro de cada categoría. Toca una cifra para ver sus movimientos.</p></section>
+          <div class="bloques">
+            <div>
+              <section class="bloque"><div class="bloque-cab"><h2>En qué conceptos</h2>
+                <div class="seg mini" id="anOrden" role="radiogroup" aria-label="Ordenar conceptos"><label><input type="radio" name="anorden" value="c" checked><span>Importe</span></label><label><input type="radio" name="anorden" value="n"><span>Veces</span></label></div></div>
+                <ul class="conceptos-lista toca" id="anConceptos"></ul></section>
+              <section class="bloque" id="anFijosCaja"><div class="bloque-cab"><h2>Se repite cada mes</h2></div><ul class="conceptos-lista" id="anFijos"></ul></section>
+            </div>
+            <section class="bloque"><div class="bloque-cab"><h2>Día a día</h2>
+              <div class="an-paso"><button type="button" class="icono" id="anDAnt" aria-label="Mes anterior"><svg class="i" aria-hidden="true"><use href="#i-ant"/></svg></button><span id="anDMes"></span><button type="button" class="icono" id="anDSig" aria-label="Mes siguiente"><svg class="i" aria-hidden="true"><use href="#i-sig"/></svg></button></div></div>
+              <div class="dias" id="anDias"></div><p class="nota" id="anDNota"></p></section>
+          </div>
+        </div>
       </section>
 
       <!-- INFORMES -->
@@ -304,6 +347,23 @@
     </div>
   </div>
 
+  <!-- Hoja: qué categorías cuentan en el análisis -->
+  <div class="hoja-fondo" id="hojaAnCats" hidden>
+    <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tAnCats">
+      <div class="hoja-cab"><h2 id="tAnCats">Qué categorías cuentan</h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo"><p class="nota">Quita las que tapen a las demás y todo el análisis se rehace sin ellas.</p><div class="pildoras" id="anListaCats"></div></div>
+      <div class="hoja-pie"><p class="an-total num" id="anCatsTotal"></p><button type="button" class="btn" id="anCatsTodas">Todas</button><button type="button" class="btn primario" data-cerrar>Ver análisis</button></div>
+    </div>
+  </div>
+
+  <!-- Hoja: los movimientos que hay detrás de una cifra -->
+  <div class="hoja-fondo" id="hojaLista" hidden>
+    <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tLista">
+      <div class="hoja-cab"><h2 id="tLista"></h2><button type="button" class="icono" data-cerrar aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+      <div class="hoja-cuerpo"><div class="cat-cifra"><p class="num" id="hlNum"></p><p id="hlSub"></p></div><ol class="lista" id="hlLista"></ol></div>
+    </div>
+  </div>
+
   <!-- Hoja: vista previa de un informe -->
   <div class="hoja-fondo" id="hojaInf" hidden>
     <div class="hoja ancha" role="dialog" aria-modal="true" aria-labelledby="tInf">
@@ -355,6 +415,7 @@
   <script src="js/xlsx.js"></script>
   <script src="js/pdf.js"></script>
   <script src="js/acceso.js"></script>
+  <script src="js/analisis.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

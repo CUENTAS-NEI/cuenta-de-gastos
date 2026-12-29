@@ -391,7 +391,8 @@
   }
   function pintarPeriodo() {
     const m = modo(S.F), hoy = hoyYm(), en = v => S.vista === v;
-    $('#periodo').hidden = en('ajustes');
+    $('#periodo').hidden = en('ajustes') || en('analisis');
+    $('#anTapa').hidden = !en('analisis');
     $('#hero').hidden = !en('resumen');
     $('#segInf').hidden = !en('informes');
     $('#tAjustes').hidden = !en('ajustes');
@@ -453,6 +454,7 @@
     pintarPeriodo(); pintarEstado();
     if (S.vista === 'resumen') pintarResumen();
     if (S.vista === 'movs') pintarLista();
+    if (S.vista === 'analisis') An.pintar();
     if (S.vista === 'informes') pintarInformes();
     if (S.vista === 'ajustes') pintarAjustes();
   }
@@ -472,7 +474,7 @@
     $('#kpis').innerHTML = [['Ingresos', t.ing], ['Ingresos − gastos', t.res]].map(([et, c]) => `<div><dt>${et}</dt><dd class="num">${menos(Core.eurC(c))}</dd></div>`).join('');
 
     pintarTocaCerrar();
-    pintarCategorias(lista, ym);
+    pintarCategorias(lista);
 
     // mes a mes: con un mes elegido, los últimos doce; si no, los del periodo
     let serie = Core.serieMensual(movs, { anio: ym ? 'all' : F.anio, mes: 'all', tipo: 'all', cats: [] }, S.saldos);
@@ -496,8 +498,8 @@
   function compararMes(m, ym, t, F) {
     const { movs } = S.data;
     if (m !== 'mes') {
-      const n = Core.mesesRango(movs, F.anio).length;
-      return n > 1 ? `<b>${Core.eurC(Math.round(t.gas / n))}</b> de media al mes` : '';
+      const ms = Core.mesesRango(movs, F.anio), a = ms[0], b = ms[ms.length - 1];
+      return ms.length > 1 ? `De ${nombreMes(a)}${a.slice(0, 4) !== b.slice(0, 4) ? ' de ' + a.slice(0, 4) : ''} a ${nombreMes(b)}${a.slice(0, 4) !== b.slice(0, 4) ? ' de ' + b.slice(0, 4) : ''}` : '';
     }
     const ant = Core.ymAnterior(ym), previos = Core.filtrar(movs, Fmes(ant)), gAnt = Core.totales(previos).gas;
     if (!gAnt) return '';
@@ -510,32 +512,30 @@
     return !d ? `Lo mismo que en ${nombreMes(ant)}` : `<b>${Core.eurC(Math.abs(d))}</b> ${d > 0 ? 'más' : 'menos'} que en ${nombreMes(ant)}`;
   }
 
-  function pintarCategorias(lista, ym) {
-    const tipo = S.rtipo, { cats, movs } = S.data;
+  /** el total repartido en una sola barra y, debajo, cada parte con su nombre, su porcentaje y su importe.
+      Un solo color, de más a menos intenso según el peso; la cola va en gris. */
+  function pintarCategorias(lista) {
+    const tipo = S.rtipo, TONOS = 5;
     $('#tCat').textContent = tipo === 'gasto' ? 'En qué se ha ido' : 'De dónde ha venido';
-    const filas = Core.porCategoria(lista, cats, tipo, false).sort((a, b) => b.c - a.c);
-    const med = ym ? Core.mediasPorCategoria(movs, tipo, ym) : null;
-    const max = Math.max(1, ...filas.map(f => Math.max(f.c, med ? med.por[f.nombre] || 0 : 0)));
-    $('#gCat').innerHTML = filas.length ? filas.map(f => {
-      const me = med && med.por[f.nombre];
-      return `<li><button type="button" class="cat" data-cat="${esc(Core.claveCat(tipo, f.nombre))}"><span>${esc(f.nombre)}</span><span class="num">${Core.eurC(f.c)}</span>` +
-        `<span class="pista"><span class="barra-v" style="width:${(f.c / max * 100).toFixed(2)}%;background:var(--c-${tipo})"></span>${me ? `<span class="media" style="left:${(me / max * 100).toFixed(2)}%"></span>` : ''}</span>` +
-        `${me ? `<span class="sr">Tu media al mes: ${Core.eurC(me)}</span>` : ''}</button></li>`;
-    }).join('') : `<li class="vacio">${tipo === 'gasto' ? 'Sin gastos en este periodo.' : 'Sin ingresos en este periodo.'}</li>`;
-    $('#notaMedia').hidden = !(med && filas.some(f => med.por[f.nombre]));
-    $('#notaMedia').innerHTML = med ? `<span class="media-ej" aria-hidden="true"></span>La raya es tu media de los ${med.meses} meses anteriores.` : '';
+    const filas = Core.porCategoria(lista, S.data.cats, tipo, false).sort((a, b) => b.c - a.c), total = filas.reduce((s, f) => s + f.c, 0);
+    const color = i => i < TONOS ? `var(--${tipo}-${i + 1})` : 'var(--resto)';
+    const pct = c => { const x = c / total * 100; return (x < 1 ? '<1' : Math.round(x)) + ' %'; };
+    $('#gReparto').hidden = filas.length < 2;
+    $('#gReparto').innerHTML = filas.map((f, i) => `<i style="flex:${f.c} 1 0;background:${color(i)}"></i>`).join('');
+    $('#gReparto').setAttribute('aria-label', filas.map(f => `${f.nombre}, ${pct(f.c)}`).join('; '));
+    $('#gCat').innerHTML = filas.map((f, i) => `<li><button type="button" class="cat" data-cat="${esc(Core.claveCat(tipo, f.nombre))}"><i style="background:${color(i)}"></i><span>${esc(f.nombre)}</span><small class="num">${esc(pct(f.c))}</small><span class="num">${Core.eurC(f.c)}</span></button></li>`).join('') ||
+      `<li class="vacio">${tipo === 'gasto' ? 'Sin gastos en este periodo.' : 'Sin ingresos en este periodo.'}</li>`;
   }
 
-  /** una categoría por dentro: cuánto, cómo va respecto a lo normal y en qué conceptos */
+  /** una categoría por dentro: cuánto, mes a mes y en qué conceptos */
   function abrirCategoria(k) {
     S.catVista = k;
     const i = k.indexOf('|'), tipo = k.slice(0, i), nombre = k.slice(i + 1), { movs } = S.data;
     const F = Object.assign(Fper(), { cats: [k] }), m = modo(F), ym = m === 'mes' ? ymF() : null;
     const lista = Core.filtrar(movs, F), total = lista.reduce((s, x) => s + Core.cents(x.importe), 0);
-    const med = ym ? Core.mediasPorCategoria(movs, tipo, ym) : null;
     $('#tHCat').textContent = nombre;
     $('#hcNum').textContent = Core.eurC(total);
-    $('#hcComp').textContent = $('#pEt').textContent + (med && med.por[nombre] ? `. Tu media al mes es ${Core.eurC(med.por[nombre])}.` : '');
+    $('#hcComp').textContent = $('#pEt').textContent;
     const grupos = Core.porConcepto(lista), top = grupos.slice(0, grupos.length > 9 ? 8 : 9), resto = grupos.slice(top.length);
     if (resto.length) top.push({ nombre: `Otros ${resto.length} conceptos`, n: resto.reduce((s, x) => s + x.n, 0), c: resto.reduce((s, x) => s + x.c, 0) });
     $('#hcConceptos').innerHTML = top.map(g => `<li><span>${esc(g.nombre)}</span>${g.n > 1 ? `<small>${g.n} veces</small>` : ''}<span class="num">${Core.eurC(g.c)}</span></li>`).join('');
@@ -1046,7 +1046,10 @@
     clearTimeout(tAviso); tAviso = setTimeout(() => { a.hidden = true; }, o.error ? 6000 : o.boton ? 5000 : 2500);
   }
 
+  const An = window.Analisis.crear({ S, esc, icono, euros, menos, nombreMes, nombreMesLargo, hoyIso, ultimoMes, abrirHoja, abrirMov });
+
   function enlazar() {
+    An.enlazar();
     $('#formEntrada').addEventListener('submit', entrar);
     $('#formPreparar').addEventListener('submit', preparar);
     $('#formClave').addEventListener('submit', cambiarClave);
@@ -1151,7 +1154,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarHojas(); });
 
     let tRes;
-    window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if (S.vista === 'resumen' && S.data) pintarResumen(); }, 150); });
+    window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if (S.data && !hojaAbierta() && (S.vista === 'resumen' || S.vista === 'analisis')) render(); }, 150); });
     document.addEventListener('visibilitychange', () => { // al volver a la app
       if (document.visibilityState !== 'visible' || !S.cx) return;
       if (S.data) { ajustarPeriodo(); render(); }
