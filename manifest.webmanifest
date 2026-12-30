@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Mis cuentas",
-  "short_name": "Mis cuentas",
+  "name": "Cuenta de gastos",
+  "short_name": "Cuenta de gastos",
   "description": "Gastos e ingresos, cierre de mes e informes en PDF y Excel.",
   "lang": "es",
   "start_url": "./",

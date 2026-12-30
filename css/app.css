@@ -73,7 +73,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .marca { font-size: 1.06rem; margin-right: auto; white-space: nowrap; }
 .marca-logo { flex: none; width: 25px; height: 26px; margin-right: 5px; }
 .marca-logo .mr { fill: var(--tapa); } .marca-logo .mg { fill: #eb6834; } .marca-logo .mi { fill: #5aa2f2; }
-@media (max-width: 379px), (min-width: 900px) and (max-width: 1079px) { /* con un aviso no cabe todo: queda solo el símbolo */
+@media (max-width: 419px), (min-width: 900px) and (max-width: 1099px) { /* con un aviso no cabe todo: queda solo el símbolo */
   .barra:has(.estado:not([hidden])) .marca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .barra:has(.estado:not([hidden])) .estado { margin-left: auto; }
 }
@@ -459,7 +459,7 @@ body.con-hoja .aviso { bottom: auto; top: calc(14px + env(safe-area-inset-top));
 /* ---------- ordenador ---------- */
 @media (min-width: 900px) {
   .barra { padding-left: max(20px, calc(50% - 500px)); padding-right: max(12px, calc(50% - 512px)); }
-  .marca { margin-right: 24px; }
+  .marca { margin-right: clamp(8px, calc(100vw - 892px), 24px); }
   .pestanas { position: static; display: flex; gap: 4px; height: auto; padding: 0; margin-right: auto; background: none; border: 0; }
   .pestanas button { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 20px; font-size: .96rem; color: var(--tapa-2); }
   .pestanas .i { width: 18px; height: 18px; }

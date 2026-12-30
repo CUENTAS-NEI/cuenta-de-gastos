@@ -1,4 +1,4 @@
-/* Mis Cuentas — PDF de un informe (usa pdf-lib, incluida en /vendor).
+/* Cuenta de gastos — PDF de un informe (usa pdf-lib, incluida en /vendor).
    Diseño: cabecera centrada con los datos en tarjetas, tablas centradas en la página,
    bandas de sección con el color de cada tipo, filas cebreadas y pie centrado. */
 (function (g) {
@@ -18,7 +18,7 @@
     const { PDFDocument, StandardFonts, rgb } = PDFLib;
     const pdf = await PDFDocument.create();
     pdf.setTitle(doc.titulo + (doc.meta[1] ? ' — ' + plano(doc.meta[1][1]) : ''));
-    pdf.setCreator('Mis Cuentas');
+    pdf.setCreator('Cuenta de gastos');
     const fR = await pdf.embedFont(StandardFonts.Helvetica);
     const fB = await pdf.embedFont(StandardFonts.HelveticaBold);
     const fI = await pdf.embedFont(StandardFonts.HelveticaOblique);
@@ -68,7 +68,7 @@
     /* ---------- cabecera ---------- */
     nueva();
     // marca
-    espaciadoCentrado('MIS CUENTAS', y - 8, fB, 7.5, 2, TONO.gasto.acento);
+    espaciadoCentrado('CUENTA DE GASTOS', y - 8, fB, 7.5, 2, TONO.gasto.acento);
     y -= 20;
     // título
     const tit = doc.titulo;
@@ -209,7 +209,7 @@
     paginas.forEach((p, i) => {
       pg = p;
       linea(W / 2 - 120, W / 2 + 120, M + 12, 0.4, RULE);
-      centrado(`Mis Cuentas  ·  ${gen}  ·  Página ${i + 1} de ${paginas.length}`, M, fR, 7.5, INK3);
+      centrado(`Cuenta de gastos  ·  ${gen}  ·  Página ${i + 1} de ${paginas.length}`, M, fR, 7.5, INK3);
     });
     return pdf.save();
   }
